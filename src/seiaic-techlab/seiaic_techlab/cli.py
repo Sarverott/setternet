@@ -13,6 +13,7 @@
   seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (token: secrets/api.token)
   seiaic-techlab api token [--show]     the API's token made when missing
   seiaic-techlab api openapi [--write]  the OpenAPI document (--write: docs/api/openapi.json)
+  seiaic-techlab containers ps|run|stop|rm [--on <machine>]   containers through Podman, checked
 """
 
 from __future__ import annotations
@@ -74,6 +75,23 @@ def run(argv: list[str] | None = None) -> int:
     api_cmd.add_parser("token").add_argument("--show", action="store_true")
     api_cmd.add_parser("openapi").add_argument("--write", action="store_true")
 
+    con2 = groups.add_parser("containers", help="containers through Podman (or docker), every option checked")
+    con2.add_argument("--on", metavar="MACHINE", help="run on a lab machine through seiaic-techlab ssh")
+    con2_cmd = con2.add_subparsers(dest="command", required=True)
+    con2_cmd.add_parser("ps")
+    c_run = con2_cmd.add_parser("run")
+    c_run.add_argument("name")
+    c_run.add_argument("image")
+    c_run.add_argument("-p", "--publish", action="append", default=[], help="<host ip>:<host port>:<container port>")
+    c_run.add_argument("-v", "--volume", action="append", default=[], help="<path below LAB_CONTAINER_DATA>:<container path>[:ro|rw]")
+    c_run.add_argument("-e", "--env", action="append", default=[], help="NAME=value")
+    c_run.add_argument("--memory", default="512m")
+    c_run.add_argument("--writable", action="store_true", help="a writable root filesystem (read-only by default)")
+    c_run.add_argument("--dry-run", action="store_true", help="print the argument list, run nothing")
+    c_run.add_argument("cmd", nargs="*", help="the container's command, after --")
+    for name in ("stop", "rm"):
+        con2_cmd.add_parser(name).add_argument("name")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -94,6 +112,8 @@ def run(argv: list[str] | None = None) -> int:
         return _ssh(root, args)
     if args.group == "api":
         return _api(root, args)
+    if args.group == "containers":
+        return _containers(root, args)
 
     mode = _mode(root)
     if args.command == "mode":
@@ -166,6 +186,48 @@ def _api(root: Path, args: argparse.Namespace) -> int:
         else:
             sys.stdout.write(text)
     return 0
+
+
+def _containers(root: Path, args: argparse.Namespace) -> int:
+    import shlex
+
+    from . import containers
+
+    engine, data, registries = containers.settings(root)
+    execute = containers.remote_executor(root, args.on) if args.on else containers.local_executor
+    if args.command == "ps":
+        result = execute(containers.ps_argv(engine))
+        for row in containers.parse_ps(result.stdout):
+            print(f"{row['name']:24} {row['state']:10} {row['image']}")
+        return result.returncode
+    if args.command == "run":
+        env = {}
+        for item in args.env:
+            key, sep, value = item.partition("=")
+            if not sep:
+                raise guard_refused(f"environment {item!r:.40}: NAME=value")
+            env[key] = value
+        command = args.cmd
+        spec = containers.RunSpec(
+            name=args.name, image=args.image, command=command, env=env, ports=args.publish,
+            volumes=args.volume, read_only=not args.writable, memory=args.memory,
+        )
+        argv = containers.run_argv(spec, engine, data, registries)
+        if args.dry_run:
+            print(shlex.join(argv))
+            return 0
+    else:
+        argv = containers.simple_argv(engine, args.command, args.name)
+    result = execute(argv)
+    sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    return result.returncode
+
+
+def guard_refused(message: str) -> Exception:
+    from .guard import Refused
+
+    return Refused(message)
 
 
 def main() -> None:
