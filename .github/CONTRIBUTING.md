@@ -40,10 +40,14 @@ issue (feature | bug | request | inquiry)
    the pull request into `dev/<MEMBER>` with `Closes #<n>`.
 4. **`dev/<MEMBER>` lands in `development`** by its own pull request, once a
    batch of issues is in.
-5. **Versions are bumped only by `task bump`** (commitizen, from the commit
-   messages): `.github/bos.json` `versioning.numbers` first (the source), then
-   `pyproject.toml`, `uv.lock`, `package.json` and `src/setternet/__init__.py`,
-   `CHANGELOG.md`, tag `v<version>`.
+5. **Versions move by themselves** (`.github/workflows/bump.yml`): PATCH when
+   a pull request is merged into `development`, MINOR when one is merged into
+   `master`, MAJOR when a milestone is closed. Commitizen writes
+   `.github/bos.json` `versioning.numbers` first (the source), then
+   `pyproject.toml`, `uv.lock`, `package.json`, `src/setternet/__init__.py`
+   and `CHANGELOG.md`, and tags `v<version>`; every bump is pushed to
+   `releasing` and released on GitHub (patch versions as pre-releases).
+   After a bump, take `development` into your `dev/<MEMBER>` before you go on.
 
 The hooks: `commit-msg` (commitizen), `pre-commit` (`task check`), `pre-push`
 (the branch's name).
