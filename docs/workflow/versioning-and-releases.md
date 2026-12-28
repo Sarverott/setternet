@@ -4,7 +4,7 @@
 
 `.github/bos.json` → `versioning.numbers`, e.g. `[0, 1, 0]`, is the source (decision Q6).
 The same version is written in `pyproject.toml`, `uv.lock`, `package.json` and
-`src/setternet/__init__.py`. `task version` shows them all and fails when they differ;
+`src/seiaic-techlab/seiaic_techlab/__init__.py`. `task version` shows them all and fails when they differ;
 `task check` runs it before every commit.
 
 ## What moves it (decision Q7)
@@ -16,7 +16,7 @@ The same version is written in `pyproject.toml`, `uv.lock`, `package.json` and
 | a GitHub milestone closed | major `0.x → 1.0.0` | `development` |
 
 Nobody bumps by hand on a member's branch. `.github/workflows/bump.yml` does it with
-commitizen (provider `bos`, `src/setternet/_cz.py`): the numbers in bos.json first, then
+commitizen (provider `bos`, `src/seiaic-techlab/seiaic_techlab/_cz.py`): the numbers in bos.json first, then
 every other file, `CHANGELOG.md` from the conventional commits, and the tag `v<version>`.
 By hand, when needed: `task bump -- --increment PATCH --dry-run`, or the workflow's
 "Run workflow" button.

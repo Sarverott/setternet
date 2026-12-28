@@ -110,13 +110,13 @@ def versions(root: Path = ROOT) -> dict[str, str | None]:
             None,
         )
     package = json.loads((root / "package.json").read_text()).get("version")
-    init = re.search(r'^__version__\s*=\s*"([^"]+)"', (root / "src/setternet/__init__.py").read_text(), re.M)
+    init = re.search(r'^__version__\s*=\s*"([^"]+)"', (root / "src/seiaic-techlab/seiaic_techlab/__init__.py").read_text(), re.M)
     return {
         ".github/bos.json": ".".join(map(str, numbers)) if numbers else None,
         "pyproject.toml": pyproject,
         "uv.lock": lock,
         "package.json": package,
-        "src/setternet/__init__.py": init[1] if init else None,
+        "src/seiaic-techlab/seiaic_techlab/__init__.py": init[1] if init else None,
     }
 
 
