@@ -1,3 +1,16 @@
+## v0.1.5 (2026-12-28)
+
+### Feat
+
+- **android**: Android devices over ADB in pure Python, private addresses only (#63)
+- **browser**: a headless Chromium for the lab's own pages, through Puppeteer (#61)
+- **mcp**: the lab's tools for AI agents over MCP, read-only unless allowed (#59)
+- **ai**: an AI bridge to OpenAI-compatible endpoints, with an SSRF guard (#57)
+- **containers**: Podman runs from a closed spec, hardened, every part checked (#55)
+- **api**: the lab's state over HTTP on the loopback, behind a token (#53)
+- **remote**: commands on the lab's machines over SSH, host keys pinned (#51)
+- **guard**: the blue team's shared checks of outside input (#49)
+
 ## v0.1.4 (2026-12-28)
 
 ## v0.1.3 (2026-12-28)
