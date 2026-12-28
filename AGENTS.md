@@ -81,6 +81,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `uv run seiaic-techlab api serve` | the lab API on 127.0.0.1:8750, read-only, token in `secrets/api.token` (`docs/api/openapi.json`) |
 | `uv run seiaic-techlab containers ps\|run\|stop\|rm [--on <machine>]` | containers through Podman, hardened and checked (`docs/code/containers.md`) |
 | `uv run seiaic-techlab ai models\|chat` | an OpenAI-compatible endpoint (Ollama, LiteLLM) on allowed hosts only |
+| `uv run seiaic-techlab mcp serve` | the lab's tools for AI agents over MCP (stdio), read-only unless `LAB_MCP_ALLOW_ACTIONS=1` |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
 | `task check` | branch name, anatomy, versions, the security scan, tests (the pre-commit hook) |
 | `task scan` / `task secrets:scan` | bandit on the Python code / trufflehog over the git history |

@@ -15,6 +15,7 @@
   seiaic-techlab api openapi [--write]  the OpenAPI document (--write: docs/api/openapi.json)
   seiaic-techlab containers ps|run|stop|rm [--on <machine>]   containers through Podman, checked
   seiaic-techlab ai models | ai chat [--model M] <prompt...>   an OpenAI-compatible endpoint (Ollama, LiteLLM)
+  seiaic-techlab mcp serve              the lab's tools for AI agents over MCP (stdio; read-only by default)
 """
 
 from __future__ import annotations
@@ -101,6 +102,9 @@ def run(argv: list[str] | None = None) -> int:
     ai_chat.add_argument("--system", default="")
     ai_chat.add_argument("prompt", nargs="*", help="the prompt; read from standard input when empty")
 
+    mcp = groups.add_parser("mcp", help="the lab's tools for AI agents (MCP over stdio; the mcp extra)")
+    mcp.add_subparsers(dest="command", required=True).add_parser("serve")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -123,6 +127,11 @@ def run(argv: list[str] | None = None) -> int:
         return _api(root, args)
     if args.group == "containers":
         return _containers(root, args)
+    if args.group == "mcp":
+        from . import mcp_server
+
+        mcp_server.serve(root)
+        return 0
     if args.group == "ai":
         from . import ai as bridge
 
