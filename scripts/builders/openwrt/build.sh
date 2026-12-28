@@ -5,7 +5,8 @@
 #
 #   ./build.sh gateway|client   → data/images/openwrt-<role>.img (raw, gitignored: holds keys)
 #
-# Settings (environment, or .env of the repository through Task), with their defaults:
+# Settings (the shell, .env, then .env.example through Task: the defaults are there):
+#   LAB_CONSOLE_MODE     ssh               the serial console: ssh or password (seiaic-techlab, #33)
 #   OPENWRT_VERSION      25.12.7
 #   LAB_WAN_IP           192.168.150.2     the gateway on virbr-wan
 #   LAB_WAN_GATEWAY      192.168.150.1     the host on virbr-wan
@@ -14,7 +15,8 @@
 #   LAB_WG_ALLOWED_IPS   10.200.0.0/24     what goes through the tunnel (comma-separated)
 #   LAB_WG_DNS           (none)            the upstream's DNS; without it DNS goes out by wan
 #   LAB_WG_PEER_PUBLIC_KEY  (secrets/wg-peer.pub)   the upstream's key
-# Secrets (secrets/, made by scripts/setup/lab-secrets.sh): wg-gateway.key, lab_ed25519.pub
+# Secrets (secrets/, made by scripts/setup/lab-secrets.sh): wg-gateway.key, lab_ed25519.pub;
+# console-root.password in password mode (made by seiaic-techlab; only its hash goes in)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
@@ -35,6 +37,8 @@ declare -A value=(
 	[WG_ALLOWED_IPS]="${LAB_WG_ALLOWED_IPS:-10.200.0.0/24}"
 	[WG_DNS]="${LAB_WG_DNS:-}"
 	[SSH_PUBLIC_KEY]="$(need lab_ed25519.pub)"
+	# the console's lines of the first boot, by the mode (LAB_CONSOLE_MODE): seiaic-techlab
+	[CONSOLE_FIRST_BOOT]="$(uv run --frozen --project "$root" seiaic-techlab --root "$root" console first-boot)"
 )
 packages=""
 if [ "$role" = gateway ]; then

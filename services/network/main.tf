@@ -7,8 +7,9 @@
 #   lab-gateway  OpenWrt (scripts/builders/openwrt/gateway): eth0 lan, eth1 wan, wg0 upstream
 #   lab-client   OpenWrt (scripts/builders/openwrt/client): a stand-in guest for the checks
 #
-# Each guest's serial console listens on 127.0.0.1 (gateway 4501, client 4502): its log
-# and a root shell for debugging, reachable only from this host.
+# Each guest's serial console (its boot log, and a shell for debugging) by console_mode (#33):
+#   ssh       a pty only libvirt opens (virsh console; from elsewhere qemu+ssh://), no TCP port
+#   password  TCP 127.0.0.1 (gateway 4501, client 4502), root's password asked (set at first boot)
 
 terraform {
   required_providers {
@@ -27,6 +28,16 @@ variable "pool_path" {
   type        = string
   default     = "/var/lib/libvirt/images/setternet"
   description = "where libvirt keeps the lab's disks; under images/, the only place virt-aa-helper (AppArmor) may read backing chains"
+}
+
+variable "console_mode" {
+  type        = string
+  default     = "ssh"
+  description = "how the serial consoles are reached: ssh (a pty, only through libvirt) or password (TCP on 127.0.0.1); LAB_CONSOLE_MODE"
+  validation {
+    condition     = contains(["ssh", "password"], var.console_mode)
+    error_message = "console_mode is ssh or password."
+  }
 }
 
 variable "with_client" {
@@ -88,6 +99,13 @@ locals {
   )
 }
 
+# the image's content: the volume below names it only by its URL, which stays the same when
+# the image is built again, so without this a new image would not make new machines
+resource "terraform_data" "image" {
+  for_each = local.guests
+  input    = filesha256("${var.images}/openwrt-${each.key}.img")
+}
+
 # the built image, as it came out of the builder; a guest only writes its own overlay
 resource "libvirt_volume" "base" {
   for_each = local.guests
@@ -96,6 +114,9 @@ resource "libvirt_volume" "base" {
   target   = { format = { type = "raw" } }
   create = {
     content = { url = "file://${var.images}/openwrt-${each.key}.img" }
+  }
+  lifecycle {
+    replace_triggered_by = [terraform_data.image[each.key]]
   }
 }
 
@@ -143,9 +164,12 @@ resource "libvirt_domain" "guest" {
       source = { network = { network = net } }
       model  = { type = "virtio" }
     }]
+    # by the mode: password, a TCP port on the loopback; ssh, no source at all, so libvirt makes
+    # it a pty (no port to connect to: only libvirt opens it). A pty given here would not do:
+    # libvirt picks its /dev/pts/N itself, and the provider takes that for a change
     serials = [{
-      source   = { tcp = { host = "127.0.0.1", service = each.value.serial, mode = "bind" } }
-      protocol = { type = "raw" }
+      source   = var.console_mode == "password" ? { tcp = { host = "127.0.0.1", service = each.value.serial, mode = "bind" } } : null
+      protocol = var.console_mode == "password" ? { type = "raw" } : null
       target   = { port = 0 }
     }]
     rngs = [{ model = "virtio", backend = { random = "/dev/urandom" } }]
@@ -157,5 +181,8 @@ resource "libvirt_domain" "guest" {
 }
 
 output "guests" {
-  value = { for name, guest in local.guests : name => { domain = "lab-${name}", serial = "127.0.0.1:${guest.serial}" } }
+  value = { for name, guest in local.guests : name => {
+    domain  = "lab-${name}"
+    console = var.console_mode == "password" ? "127.0.0.1:${guest.serial} (root's password in secrets/console-root.password)" : "virsh console lab-${name}"
+  } }
 }

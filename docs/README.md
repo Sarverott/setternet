@@ -20,6 +20,12 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | [lab/security.md](lab/security.md) | **what is protected and what is not yet** — read before running it anywhere that matters |
 | [lab/troubleshooting.md](lab/troubleshooting.md) | problems already met, their signs and their fixes |
 
+## The code
+
+| Page | What it explains |
+| ---- | ---------------- |
+| [code/layout.md](code/layout.md) | seiaic-techlab (the Python control of the lab) and the core in C and Rust: where, how to build and test |
+
 ## The way of working
 
 | Page | What it explains |

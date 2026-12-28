@@ -24,6 +24,8 @@ set dropbear.@dropbear[0].RootPasswordAuth='off'
 UCI
 uci commit
 
+@CONSOLE_FIRST_BOOT@
+
 printf '%s\n' '@SSH_PUBLIC_KEY@' > /etc/dropbear/authorized_keys
 chmod 0600 /etc/dropbear/authorized_keys
 exit 0

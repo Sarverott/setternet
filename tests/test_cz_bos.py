@@ -1,6 +1,6 @@
 import pytest
 
-from setternet import _cz
+from seiaic_techlab import _cz
 
 BOS = '{\n\t"loop": {"stations": ["master"]},\n\t"versioning": {\n\t\t"numbers":[0,1,0],\n\t\t"tagPrefix": "v"\n\t}\n}\n'
 

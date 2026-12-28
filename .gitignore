@@ -29,6 +29,11 @@ __pycache__
 *.py[cod]
 .pytest_cache/
 
+# the core (C + Rust): cargo's and CMake's output; Cargo.lock not kept while the core has
+# no dependencies (commitizen would have to bump it too)
+target/
+Cargo.lock
+
 # OpenTofu: the lab's state belongs to its host; the lock file is kept
 .terraform/
 *.tfstate

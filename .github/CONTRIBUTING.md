@@ -48,7 +48,7 @@ issue (feature | bug | request | inquiry)
    a pull request is merged into `development`, MINOR when one is merged into
    `master`, MAJOR when a milestone is closed. Commitizen writes
    `.github/bos.json` `versioning.numbers` first (the source), then
-   `pyproject.toml`, `uv.lock`, `package.json`, `src/setternet/__init__.py`
+   `pyproject.toml`, `uv.lock`, `package.json`, `src/seiaic-techlab/seiaic_techlab/__init__.py`
    and `CHANGELOG.md`, and tags `v<version>`; every bump is pushed to
    `releasing` and released on GitHub (patch versions as pre-releases).
    After a bump, take `development` into your `dev/<MEMBER>` before you go on.

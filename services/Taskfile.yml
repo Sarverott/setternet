@@ -10,18 +10,33 @@ includes:
     dir: ./network
     flatten: true
 
+vars:
+  # the Python control of the lab (src/seiaic-techlab), run from the repository's root
+  TECHLAB: uv run --frozen --project .. seiaic-techlab --root ..
+  # LAB_CONSOLE_MODE (shell, .env, .env.example), checked: ssh or password
+  TOFU_VARS: -var console_mode="$({{.TECHLAB}} console mode)"
+
 tasks:
   secrets:
-    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer), only those missing
-    cmds: [../scripts/setup/lab-secrets.sh]
+    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer), only those missing; .env from .env.example when missing
+    cmds:
+      - '{{.TECHLAB}} config init'
+      - ../scripts/setup/lab-secrets.sh
+
+  settings:
+    internal: true
+    # the effective settings (shell, .env, .env.example) in a file the images watch: a mode set
+    # only in the shell (LAB_CONSOLE_MODE=password task lab:up) must make new images too
+    cmds: ['{{.TECHLAB}} config stamp ../data/images/.settings']
 
   images:
     desc: the OpenWrt images of lab-gateway and lab-client (Image Builder in Docker), when their inputs changed
-    deps: [secrets]
+    deps: [secrets, settings]
     sources:
       - ../scripts/builders/openwrt/**/*
       - ../secrets/*
-      - ../.env
+      - ../data/images/.settings
+      - ../src/seiaic-techlab/**/*.py
     generates:
       - ../data/images/openwrt-gateway.img
       - ../data/images/openwrt-client.img
@@ -34,15 +49,20 @@ tasks:
     deps: [images]
     cmds:
       - tofu init -input=false > /dev/null
-      - tofu apply -auto-approve -input=false
+      - tofu apply -auto-approve -input=false {{.TOFU_VARS}}
 
   plan:
     desc: what task lab:up would change (OpenTofu plan)
     cmds:
       - tofu init -input=false > /dev/null
-      - tofu plan -input=false
+      - tofu plan -input=false {{.TOFU_VARS}}
 
   down:
     desc: remove the lab from this host (VMs, their disks, networks, pool); images and secrets stay
     prompt: destroy the lab's VMs, disks and networks on this host?
-    cmds: [tofu destroy -auto-approve -input=false]
+    cmds: ['tofu destroy -auto-approve -input=false {{.TOFU_VARS}}']
+
+  console:
+    desc: 'a machine''s serial console by LAB_CONSOLE_MODE - virsh console in ssh mode, 127.0.0.1 and a root login in the other - e.g. task lab:console -- gateway'
+    interactive: true
+    cmds: ['{{.TECHLAB}} console connect {{.CLI_ARGS}}']
