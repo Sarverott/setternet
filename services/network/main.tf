@@ -183,6 +183,6 @@ resource "libvirt_domain" "guest" {
 output "guests" {
   value = { for name, guest in local.guests : name => {
     domain  = "lab-${name}"
-    console = var.console_mode == "password" ? "127.0.0.1:${guest.serial} (root's password: secrets/console-root.password)" : "virsh console lab-${name}"
+    console = var.console_mode == "password" ? "127.0.0.1:${guest.serial} (root's password in secrets/console-root.password)" : "virsh console lab-${name}"
   } }
 }

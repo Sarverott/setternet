@@ -89,7 +89,7 @@ def run(argv: list[str] | None = None) -> int:
     elif args.command == "connect":
         command = console.connect_command(mode, args.guest)
         if mode == "password":
-            print(f"root's password: {console.PASSWORD_FILE}; leave with Ctrl-]", file=sys.stderr)
+            print(f"root's password is in {console.PASSWORD_FILE}; leave with Ctrl-]", file=sys.stderr)
         else:
             print("leave with Ctrl-]", file=sys.stderr)
         os.execvp(command[0], command)
