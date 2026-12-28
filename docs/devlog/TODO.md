@@ -26,3 +26,13 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [ ] OpenWrt VM: first boot from `/etc/uci-defaults/`, WireGuard peer, firewall zones, MSS clamping
 - [ ] dnsmasq: `*.lab.internal`
 - [ ] the kill-switch test: a guest loses the network when `wg0` drops
+
+## Phase 3: the drafts in lowercase readme.md
+
+Each lowercase `readme.md` is the draft of a feature (INQUIRIES, 2026-12-28):
+issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`.
+
+- [x] `scripts/setup/`: install libvirt and OpenTofu, `task setup`, `task setup:check` (#17)
+- [ ] `docs/readme.md`: manuals, every concept a collection of steps (#18)
+- [ ] `scripts/builders/readme.md`: one folder per image, binary, container or VM (#19)
+- [ ] `services/readme.md`: the dev-lab-iac tree of draft 3 mapped onto `services/` (#20)
