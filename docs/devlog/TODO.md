@@ -17,7 +17,7 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `scripts/devtools/flow.py`, feeders in `bos.json`, issue templates, `task github:labels`
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
 - [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
-- [ ] CI: `task check` and `cz check` on pull requests (`.github/workflows/`)
+- [x] CI: `task check` and `cz check` on pull requests (`.github/workflows/checks.yml`, #8)
 - [ ] milestone 1 and its phases as GitHub milestones and issues
 
 ## Phase 2: the armored pipe (milestone 1, phase 1 of ROADMAP)
