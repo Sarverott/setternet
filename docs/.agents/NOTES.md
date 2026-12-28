@@ -46,6 +46,24 @@ Agents write here; the owner reads. Findings, and what was not verified.
   `feat:` commit → `"numbers":[0, 2, 0]` in bos.json (only the array is
   rewritten), and 0.2.0 in the four other places, tag `v0.2.0`.
 
+## 2026-12-28 — Cleo, issues #7-#10
+
+- The first round through the whole flow: issue → `task issue:start` →
+  `dev-Cleo/<category>/<title>` → `task issue:pr` → `dev/Cleo` → `development`.
+  "Closes #n" closes nothing there (GitHub only does it on the default branch,
+  `master`), so issues are closed by hand when their pull request is merged.
+- The slug cuts titles at 48 characters, mid-thought sometimes
+  (`...-scripts-services-data-and`). Valid, not pretty; shorter issue titles help.
+- `astral-sh/setup-uv` and `arduino/setup-task` publish no major tags (`v10`,
+  `v3`); the workflows name exact ones. Dependabot for `github-actions` would
+  keep them fresh.
+- bump.yml was linted (actionlint) and its pieces tried locally: commitizen
+  with `--increment PATCH|MINOR|MAJOR` (explicit MAJOR works on 0.x too), the
+  CHANGELOG section for the notes, the pre-release rule. Not run on GitHub
+  before it is merged. No tag exists yet, so its first CHANGELOG.md holds the
+  whole conventional history.
+- The BOS core keeps its default `"revision": "minor"` bump next to ours (it
+  merges defaults over `bos.json`); `bos flow bump` is not used here.
 ## 2026-12-28 — Cleo, #17 setup scripts
 
 - Tried here without sudo: `task setup DRY_RUN=1` (every command printed,

@@ -46,7 +46,10 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 7. **One version, one bumper.** `.github/bos.json` `versioning.numbers` is
    the source (Q6); `pyproject.toml`, `uv.lock`, `package.json` and
    `src/setternet/__init__.py` hold the same version (`task version`). Only
-   `task bump` (commitizen, provider `bos` in `src/setternet/_cz.py`) changes it.
+   commitizen (provider `bos` in `src/setternet/_cz.py`) changes it, run by
+   `.github/workflows/bump.yml` on events (Q7): PATCH per pull request merged
+   into `development`, MINOR on `master`, MAJOR per closed milestone. Never
+   bump by hand on a member's branch.
 
 ## Questions and plans
 

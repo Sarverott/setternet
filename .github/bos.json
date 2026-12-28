@@ -68,8 +68,8 @@
 		"numbers":[0,1,0],
 		"tagPrefix": "v",
 		"bumps": {
-			"revision": "minor",
-			"master": "patch"
+			"development": "patch",
+			"master": "minor"
 		}
 	},
 	"mirrors": {
