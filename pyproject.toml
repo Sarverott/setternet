@@ -42,7 +42,8 @@ pythonpath = ["scripts/devtools"]
 
 # Conventional commits checked by the commit-msg hook (.husky/commit-msg), and the one
 # bump of the project: `task bump` raises .github/bos.json versioning.numbers (the source,
-# Q6), then pyproject.toml + uv.lock, package.json and src/seiaic-techlab/seiaic_techlab/__init__.py together,
+# Q6), then pyproject.toml + uv.lock, package.json, src/seiaic-techlab/seiaic_techlab/__init__.py
+# and Cargo.toml together (CMakeLists.txt reads bos.json itself),
 # writes CHANGELOG.md and tags v<version>.
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -55,4 +56,5 @@ changelog_file = "CHANGELOG.md"
 version_files = [
     "package.json:\"version\"",
     "src/seiaic-techlab/seiaic_techlab/__init__.py:__version__",
+    "Cargo.toml:^version",
 ]

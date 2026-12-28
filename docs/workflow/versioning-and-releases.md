@@ -3,8 +3,9 @@
 ## Where the version lives
 
 `.github/bos.json` → `versioning.numbers`, e.g. `[0, 1, 0]`, is the source (decision Q6).
-The same version is written in `pyproject.toml`, `uv.lock`, `package.json` and
-`src/seiaic-techlab/seiaic_techlab/__init__.py`. `task version` shows them all and fails when they differ;
+The same version is written in `pyproject.toml`, `uv.lock`, `package.json`,
+`src/seiaic-techlab/seiaic_techlab/__init__.py` and `Cargo.toml`; `CMakeLists.txt` reads
+bos.json itself. `task version` shows them all and fails when they differ;
 `task check` runs it before every commit.
 
 ## What moves it (decision Q7)
