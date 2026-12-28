@@ -1,7 +1,8 @@
 # A GitHub release of a version's tag, its notes from CHANGELOG.md. Started by bump.yml
 # after each bump, or by a person pushing to `releasing` (pushes made by the workflows'
 # own token start no workflow, so bump.yml calls this one itself).
-# Patch versions are pre-releases; minor and major ones are releases.
+# Patch versions are pre-releases; minor and major ones are releases. While
+# .github/RELEASE_NOTICE.md exists, it is put above the notes (the early-state warning).
 name: release
 
 on:
@@ -56,6 +57,11 @@ jobs:
             found { print }
           ' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Version $TAG." > notes.md
+          # the notice of the project's state, above the changes, while it exists (#29)
+          if [ -s .github/RELEASE_NOTICE.md ]; then
+            sed "s|@TAG@|$TAG|g" .github/RELEASE_NOTICE.md | cat - notes.md > notes.with-notice.md
+            mv notes.with-notice.md notes.md
+          fi
           prerelease=""
           case "$TAG" in *.0) ;; *) prerelease="--prerelease" ;; esac
           gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md $prerelease
