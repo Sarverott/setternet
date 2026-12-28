@@ -88,11 +88,18 @@ AGENTS.md          this guide (CLAUDE.md imports it)
 Taskfile.yml       procedures; docs/devlog/Taskfile.yml as devlog:
 pyproject.toml     the Python project (uv), commitizen's settings; uv.lock
 package.json       the version's twin, husky for the git hooks (.husky/)
-compose.yml        empty: services come with milestone 1, phase 2
+compose.yml        empty, kept from the old layout
 src/setternet/     the Python package; _cz.py: commitizen's bos provider
 tests/             pytest
-scripts/devtools/flow.py  issue → branch → pull request, branch and version checks
-data/              empty, kept from the old layout
+scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
+  setup/           dependencies, common tools, network config, .env read/write
+  procedures/      common protocols and tasks (Python)
+  builders/        one folder per image, binary, container or VM to build
+  devtools/        flow.py: issue → branch → pull request, branch and version checks
+services/          the lab as code: main.tf (OpenTofu), Taskfile.yml, compose.yml
+  network/         the network layer (gateway, WireGuard, DNS)
+  containers/      the services VM's containers (Podman compose)
+data/              manifest.json, compose.yml; logs-cache/ (nothing kept but its .gitignore)
 docs/devlog/       VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes
 docs/changelog/    the owner's words per phase, append-only
 docs/.agents/      agents' own notes; the owner reads, agents write

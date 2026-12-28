@@ -65,3 +65,17 @@ def test_versions_differ(tmp_path):
     assert found[".github/bos.json"] == "0.2.0"
     assert found["package.json"] == "0.1.0"
     assert found["uv.lock"] is None
+
+
+def test_check_branch_base():
+    assert devflow.check_branch("dev-Cleo/feature/x") is None
+    assert devflow.check_branch("dev-Cleo/feature/x", "dev/Cleo") is None
+    assert "not into development" in devflow.check_branch("dev-Cleo/feature/x", "development")
+    assert devflow.check_branch("dev/Sarverott", "development") is None
+    assert devflow.check_branch("development", "master") is None
+    assert "breaks the rules" in devflow.check_branch("feature/x", "development")
+
+
+def test_current_branch_in_a_pull_request(monkeypatch):
+    monkeypatch.setenv("GITHUB_HEAD_REF", "dev-Cleo/bug/y")
+    assert devflow.current_branch() == "dev-Cleo/bug/y"
