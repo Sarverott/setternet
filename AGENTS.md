@@ -86,6 +86,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task check` | branch name, anatomy, versions, the security scan, tests (the pre-commit hook) |
 | `task scan` / `task secrets:scan` | bandit on the Python code / trufflehog over the git history |
 | `task spec:list` / `task spec:validate` | the plans of `openspec/` (OpenSpec): changes in progress and specs built / checked strictly |
+| `task browser:snapshot -- <url>` / `task browser:test` | a snapshot of a lab page in headless Chromium (Puppeteer) / its allow-list's red-team test |
 | `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |

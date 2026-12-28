@@ -118,6 +118,16 @@ tasks:
     desc: 'one change or spec, e.g. task spec:show -- add-lab-api'
     cmds: ['npx openspec show {{.CLI_ARGS}}']
 
+  # --- the browser (Puppeteer) -------------------------------------------------------
+
+  browser:snapshot:
+    desc: 'a snapshot of one of the lab''s own pages in a headless Chromium, e.g. task browser:snapshot -- http://127.0.0.1:8750/v1/health'
+    cmds: ['node scripts/browser/snapshot.mjs {{.CLI_ARGS}}']
+
+  browser:test:
+    desc: the browser's allow-list tried with the red team's URLs (node --test)
+    cmds: [node --test scripts/browser/allow.test.mjs]
+
   # --- the core (C + Rust) ----------------------------------------------------------
 
   core:build:
