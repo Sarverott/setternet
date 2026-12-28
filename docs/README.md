@@ -36,6 +36,8 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 
 ## Knowledge
 
+- [almanac/](almanac/README.md) — what was learnt the hard way: a case per problem met,
+  with why it happened and what to do, and the topics they belong to.
 - [glossary/](glossary/README.md) — the project's own words (zone, kill-switch, member,
   scrapnote, station...), one page each.
 
