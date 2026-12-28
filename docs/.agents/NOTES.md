@@ -109,3 +109,7 @@ Not done, not verified:
   fine for a dev host, to be switched off once phase 4 rebuilds everything from code.
 - The gateway's own WAN traffic (its updates) past the host's NAT was not tried; Docker's
   FORWARD policy may block virbr-wan → uplink.
+- **A new test peer is not found by the old tunnel** (#25): Docker's conntrack entry for
+  the gateway's UDP flow still points at the removed container, and the 25 s keepalives
+  keep it from expiring. `task lab:peer` starts wg0 again (new port, new flow). The same
+  could bite a real upstream behind Docker on another host.

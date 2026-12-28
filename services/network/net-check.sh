@@ -12,7 +12,14 @@ outside=("${LAB_WAN_GATEWAY:-192.168.150.1}" 1.1.1.1)
 failed=0
 
 expect() { # expect reach|block <address> <why>
-	if ssh_to client "ping -c 2 -W 2 $2 > /dev/null 2>&1"; then got=reach; else got=block; fi
+	# a reach may wait for a WireGuard handshake (a restarted peer has lost its session):
+	# up to 5 tries; a block is one try, as more tries could only make it pass wrongly
+	local tries=1 _
+	[ "$1" = reach ] && tries=5
+	got=block
+	for _ in $(seq 1 "$tries"); do
+		if ssh_to client "ping -c 2 -W 2 $2 > /dev/null 2>&1"; then got=reach; break; fi
+	done
 	if [ "$got" = "$1" ]; then
 		printf '  ok    %-6s %-15s %s\n' "$1" "$2" "$3"
 	else
