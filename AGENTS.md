@@ -59,6 +59,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | ----- | ---------- |
 | the owner's words | `docs/devlog/INQUIRIES.md` / `ORDERS.md` (or the chat) |
 | a plan | `docs/devlog/ROADMAP.md` (milestones), `TODO.md` (`## Phase <n>: <title>`, `- [ ]` items) |
+| the architecture of a part, before it is built | `openspec/changes/<change>/` (proposal, design with threats, tasks, spec); built ones in `openspec/specs/` |
 | the owner's words, once acted on | `docs/changelog/phase-<n>.md`, word for word, with each **Decision:** |
 | a question for the owner | `docs/devlog/BRAINSTORM.md` as `## Q<n>. <title>` with a *Lean:* |
 | an agent's findings, what was not verified | `docs/.agents/NOTES.md` |
@@ -78,6 +79,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
 | `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task spec:list` / `task spec:validate` | the plans of `openspec/` (OpenSpec): changes in progress and specs built / checked strictly |
 | `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
