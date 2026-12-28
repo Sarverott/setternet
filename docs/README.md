@@ -10,6 +10,12 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | [GETTING_STARTED.md](GETTING_STARTED.md) | the first run: from a clone to a lab that proves its kill-switch |
 | [INSTALLATION.md](INSTALLATION.md) | what the host needs, what `task setup` installs, and how to check it |
 
+## The concept
+
+| Page | What it explains |
+| ---- | ---------------- |
+| [concept/draft-3.md](concept/draft-3.md) | the research conversation behind milestone 1, read as decisions, parts and order; the control plane seiaic-techlab |
+
 ## The lab
 
 | Page | What it explains |
@@ -30,8 +36,9 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 
 | Page | What it explains |
 | ---- | ---------------- |
-| [workflow/issues-branches-prs.md](workflow/issues-branches-prs.md) | one issue → one branch → one pull request, and the branches of the members |
+| [workflow/issues-branches-prs.md](workflow/issues-branches-prs.md) | one issue, one branch, one pull request; and the branches of the members |
 | [workflow/versioning-and-releases.md](workflow/versioning-and-releases.md) | where the version lives, what moves it, and how a release is made |
+| [workflow/writing-docs.md](workflow/writing-docs.md) | the rules of the docs: no arrows or character drawings, Mermaid for pictures, links that resolve |
 | [workflow/devlog.md](workflow/devlog.md) | how plans, questions and the owner's decisions are kept |
 
 ## Knowledge

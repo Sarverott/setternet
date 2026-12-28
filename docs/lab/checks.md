@@ -26,7 +26,7 @@ fails when any line says `FAIL`.
 | Line | Likely cause |
 | ---- | ------------ |
 | `FAIL reach 10.200.0.1` | no tunnel: the test peer is not running (`task lab:peer`), or no handshake (`task lab:ssh -- gateway wg show`) |
-| `FAIL block 192.168.150.1` or `1.1.1.1` | **the kill-switch is broken**: a forwarding lan → wan exists (`task lab:ssh -- gateway uci show firewall`) |
+| `FAIL block 192.168.150.1` or `1.1.1.1` | **the kill-switch is broken**: a forwarding from lan to wan exists (`task lab:ssh -- gateway uci show firewall`) |
 | "lab-gateway does not answer" | the lab is not up, or still booting: `task lab:up`, then `virsh -c qemu:///system list` |
 | "lab-client does not answer" | the client is off (`with_client = false`), or the gateway's LAN is down |
 

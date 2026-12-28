@@ -9,7 +9,7 @@
 
 | Property | How | Checked by |
 | -------- | --- | ---------- |
-| the lab's traffic leaves only through the tunnel | the gateway forwards lan → vpn only | `task lab:net-check` |
+| the lab's traffic leaves only through the tunnel | the gateway forwards from lan to vpn only | `task lab:net-check` |
 | no tunnel, no traffic (kill-switch) | the same rule: with wg0 down nothing is allowed | `task lab:net-check` |
 | the lab cannot reach the host | the host has no address on `virbr-lab` | `task lab:net-check` (192.168.150.1 blocked) |
 | SSH into the lab needs the lab's key | dropbear: no passwords, key `secrets/lab_ed25519` | |

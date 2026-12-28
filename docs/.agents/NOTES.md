@@ -19,7 +19,7 @@ Agents write here; the owner reads. Findings, and what was not verified.
 
 - The licence is MIT (the gist), not the Apache 2.0 that was in history.
 - `cz bump` was tried on a throwaway copy: one `feat:` commit took
-  0.1.0 → 0.2.0 in pyproject.toml, uv.lock, package.json and `__init__.py`,
+  0.1.0 to 0.2.0 in pyproject.toml, uv.lock, package.json and `__init__.py`,
   wrote CHANGELOG.md and tagged `v0.2.0`. Not run here: the history has no
   conventional commits yet, so the first bump waits for some.
 - The BOS core reads `feeders` only from 1.15 (npm `latest` 1.15.9);
@@ -35,7 +35,7 @@ Agents write here; the owner reads. Findings, and what was not verified.
 ## 2026-12-28 — Cleo, scrapnotes, VISION, Q6
 
 - The drafts' names come from their birth time (`stat %w`, nanoseconds cut to
-  milliseconds), e.g. `rawdraft-1.md` born 2026-10-15 22:47:59.726 +0200 →
+  milliseconds), e.g. `rawdraft-1.md` born 2026-10-15 22:47:59.726 +0200 gives
   `scrapnote-1792097279726.rawdraft-1.md`. Its own header says "22:48", so
   the birth time is the real one, not a checkout's. `git mv` keeps the inode.
 - The BOS core (1.15.9) does not know `versioning.numbers`; only setternet's
@@ -43,13 +43,13 @@ Agents write here; the owner reads. Findings, and what was not verified.
   provider can call `bos` instead. A note for the core could go to
   `NOTES-for-repositories.md` once the field's shape is settled.
 - `cz bump` through the `bos` provider was tried on a throwaway copy: one
-  `feat:` commit → `"numbers":[0, 2, 0]` in bos.json (only the array is
+  `feat:` commit gives `"numbers":[0, 2, 0]` in bos.json (only the array is
   rewritten), and 0.2.0 in the four other places, tag `v0.2.0`.
 
 ## 2026-12-28 — Cleo, issues #7-#10
 
-- The first round through the whole flow: issue → `task issue:start` →
-  `dev-Cleo/<category>/<title>` → `task issue:pr` → `dev/Cleo` → `development`.
+- The first round through the whole flow: an issue, `task issue:start`,
+  `dev-Cleo/<category>/<title>`, `task issue:pr`, `dev/Cleo`, then `development`.
   "Closes #n" closes nothing there (GitHub only does it on the default branch,
   `master`), so issues are closed by hand when their pull request is merged.
 - The slug cuts titles at 48 characters, mid-thought sometimes
@@ -111,7 +111,7 @@ Not done, not verified:
   let in (busybox login takes the $6$ hash). Not tried: `virsh -c qemu+ssh://<host>/system
   console` from another machine (no second host here).
 - The gateway's own WAN traffic (its updates) past the host's NAT was not tried; Docker's
-  FORWARD policy may block virbr-wan → uplink.
+  FORWARD policy may block traffic from virbr-wan to the uplink.
 - **A new test peer is not found by the old tunnel** (#25): Docker's conntrack entry for
   the gateway's UDP flow still points at the removed container, and the 25 s keepalives
   keep it from expiring. `task lab:peer` starts wg0 again (new port, new flow). The same

@@ -36,7 +36,7 @@ sarcophag...) are explained in the BOS glossary:
 | [Member](member.md) | A person or an AI listed in `.github/AUTHORS`. |
 | [Member branch: `dev/<MEMBER>`](member-branch.md) | Each member's own branch, made from `development`, where the member's issue branches land, and which lands in `development` by pull request. |
 | [Issue branch: `dev-<MEMBER>/<category>/<title>`](issue-branch.md) | The branch of one issue, made from its member's branch, with one commit per change, merged back into `dev/<MEMBER>` by one pull request. |
-| [Craft loop and stations](craft-loop.md) | BOS's cycle of long-lived branches, the *stations*: `master` (the canon) → `development` → `revision` → `testing` → `releasing` → `master`, with `rejection` as the way back. |
+| [Craft loop and stations](craft-loop.md) | BOS's cycle of long-lived branches, the *stations*, in order: `master` (the canon), `development`, `revision`, `testing`, `releasing`, and back to `master`, with `rejection` as the way back. |
 | [Milestone and phase](milestone-and-phase.md) | A **milestone** is a large goal (milestone 1: the lab); closing one on GitHub raises the major version. |
 | [Lean](lean.md) | In BRAINSTORM.md, what the asking member would choose, written under each question `Q<n>`, so the owner can answer with a word. |
 

@@ -23,7 +23,7 @@ On its first boot OpenWrt runs the script once and deletes it.
 | `wan` (eth1) | 192.168.150.2/24 static, gateway and DNS 192.168.150.1 |
 | `wg0` | WireGuard 10.200.0.2/24, one peer (the upstream), keepalive 25 s, routes to its allowed IPs |
 | zone `vpn` | wg0; masquerade, MSS clamping (`mtu_fix`); input and forward rejected |
-| forwarding | **lan → vpn only** (the default lan → wan is deleted) |
+| forwarding | **from lan to vpn only** (the default from lan to wan is deleted) |
 | SSH | key only (`secrets/lab_ed25519.pub`), no passwords; from WAN only from 192.168.150.1 |
 
 ## The settings

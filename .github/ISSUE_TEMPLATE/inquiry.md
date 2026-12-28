@@ -13,4 +13,4 @@ Each with what speaks for it and against it.
 **Lean**
 What you would pick, if anything.
 
-Answered inquiries move into `docs/devlog/ORDERS.md` → `docs/changelog/`.
+Answered inquiries move into `docs/devlog/ORDERS.md`, and from there into `docs/changelog/`.
