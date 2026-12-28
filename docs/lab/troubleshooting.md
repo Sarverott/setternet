@@ -1,6 +1,7 @@
 # Troubleshooting
 
-Problems already met while building the lab, how they looked, and what fixed them.
+Problems already met while building the lab, how they looked, and what fixed them. Each
+has its full case, with why it happened, in the [almanac](../almanac/README.md).
 
 ## A VM does not start: "Could not open '...img': Permission denied"
 

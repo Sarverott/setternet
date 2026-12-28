@@ -24,9 +24,11 @@ jobs:
       - uses: arduino/setup-task@v3.0.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: uv sync --frozen
+      - run: uv sync --frozen --all-extras
       - name: task check
         run: task check
+      - name: the browser's allow-list
+        run: task browser:test
       - name: the core (C + Rust)
         run: task core:test
       - name: conventional commits

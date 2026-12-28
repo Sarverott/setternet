@@ -26,6 +26,7 @@ sarcophag...) are explained in the BOS glossary:
 | [Test peer](test-peer.md) | A container on the host (alpine + wireguard-tools) that plays the [upstream](upstream.md) while the lab is checked: 10.200.0.1 in the tunnel, listening on 192.168.150.1:51820. |
 | [Upstream](upstream.md) | The WireGuard server at the other end of the lab's tunnel: the only place the lab's traffic may go. |
 | [virbr-wan, virbr-lab, virbr-mgmt](lab-networks.md) | The lab's three libvirt networks: **wan** (192.168.150.0/24, NAT, only the gateway is on it), **lab** (10.88.0.0/24, isolated, the gateway is its router), **mgmt** (10.99.0.0/24, isolated, the host and later the dev VM). |
+| [Blue team, red team](blue-team.md) | The defence written into the code (shared checks, scans) and the hostile samples in `tests/redteam/` that attack it on purpose. |
 | [The core](core.md) | The C and Rust part in `src/setternet/`: one static library with a C ABI, built by CMake and cargo from the root. |
 | [seiaic-techlab](seiaic-techlab.md) | The Python control of the lab (`src/seiaic-techlab/`, package `seiaic_techlab`): inspect, create, adjust, destroy. |
 
@@ -36,7 +37,7 @@ sarcophag...) are explained in the BOS glossary:
 | [Member](member.md) | A person or an AI listed in `.github/AUTHORS`. |
 | [Member branch: `dev/<MEMBER>`](member-branch.md) | Each member's own branch, made from `development`, where the member's issue branches land, and which lands in `development` by pull request. |
 | [Issue branch: `dev-<MEMBER>/<category>/<title>`](issue-branch.md) | The branch of one issue, made from its member's branch, with one commit per change, merged back into `dev/<MEMBER>` by one pull request. |
-| [Craft loop and stations](craft-loop.md) | BOS's cycle of long-lived branches, the *stations*: `master` (the canon) → `development` → `revision` → `testing` → `releasing` → `master`, with `rejection` as the way back. |
+| [Craft loop and stations](craft-loop.md) | BOS's cycle of long-lived branches, the *stations*, in order: `master` (the canon), `development`, `revision`, `testing`, `releasing`, and back to `master`, with `rejection` as the way back. |
 | [Milestone and phase](milestone-and-phase.md) | A **milestone** is a large goal (milestone 1: the lab); closing one on GitHub raises the major version. |
 | [Lean](lean.md) | In BRAINSTORM.md, what the asking member would choose, written under each question `Q<n>`, so the owner can answer with a word. |
 

@@ -9,6 +9,15 @@ authors = [{ name = "Sett Sarverott", email = "sett@sarverott.com" }]
 requires-python = ">=3.14"
 dependencies = []
 
+# the heavy parts of seiaic-techlab, one extra each (imported only where used); `task init`
+# and CI install them all (uv sync --all-extras)
+[project.optional-dependencies]
+ssh = ["paramiko>=4.0"]
+api = ["fastapi>=0.120", "uvicorn>=0.38"]
+ai = ["httpx>=0.28"]
+mcp = ["mcp>=1.20"]
+android = ["adb-shell>=0.4", "rsa>=4.9"]
+
 [project.urls]
 Homepage = "https://github.com/Sarverott/setternet"
 Issues = "https://github.com/Sarverott/setternet/issues"
@@ -32,7 +41,10 @@ module-name = "seiaic_techlab"
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
     "commitizen>=4.21.2",
+    "httpx>=0.29.0",
+    "httpx2>=2.18.4",
     "pytest>=9.2.0",
 ]
 

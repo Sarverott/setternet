@@ -22,7 +22,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    it changed and why; a member commits them or confirms the agent by writing
    it into `AUTHORS`. A confirmed AI signs every commit with its name and the
    model it runs on, e.g. `Co-Authored-By: Cleo (Claude Opus 5.5) <noreply@anthropic.com>`.
-2. **Issue → branch → pull request** (`.github/CONTRIBUTING.md`, `scripts/devtools/flow.py`).
+2. **Issue, branch, pull request** (`.github/CONTRIBUTING.md`, `scripts/devtools/flow.py`).
    Every feature, bug, request or inquiry is an issue with that one label. Its
    work goes on `dev-<MEMBER>/<category>/<short-title>` (made from
    `dev/<MEMBER>` by `task issue:start -- <n>`), one conventional commit per
@@ -59,9 +59,11 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | ----- | ---------- |
 | the owner's words | `docs/devlog/INQUIRIES.md` / `ORDERS.md` (or the chat) |
 | a plan | `docs/devlog/ROADMAP.md` (milestones), `TODO.md` (`## Phase <n>: <title>`, `- [ ]` items) |
+| the architecture of a part, before it is built | `openspec/changes/<change>/` (proposal, design with threats, tasks, spec); built ones in `openspec/specs/` |
 | the owner's words, once acted on | `docs/changelog/phase-<n>.md`, word for word, with each **Decision:** |
 | a question for the owner | `docs/devlog/BRAINSTORM.md` as `## Q<n>. <title>` with a *Lean:* |
 | an agent's findings, what was not verified | `docs/.agents/NOTES.md` |
+| a problem met and solved, or one an agent cannot solve | `docs/almanac/`: its case in `cataclistics/`, a line in its topic in `solutions/` |
 
 `docs/devlog/README.md` says how a batch moves.
 
@@ -75,8 +77,17 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task lab:up` / `task lab:peer` / `task lab:net-check` | the lab on this host (OpenTofu + libvirt) / the local WireGuard test peer / the kill-switch checked from lab-client |
 | `task lab:ssh -- gateway\|client [cmd]` / `task lab:down` | into a lab machine / the lab removed (images and secrets stay) |
 | `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
+| `uv run seiaic-techlab ssh trust\|run\|forget <machine>` | a command on a lab machine over SSH, its host key pinned (`secrets/known_hosts`) |
+| `uv run seiaic-techlab api serve` | the lab API on 127.0.0.1:8750, read-only, token in `secrets/api.token` (`docs/api/openapi.json`) |
+| `uv run seiaic-techlab containers ps\|run\|stop\|rm [--on <machine>]` | containers through Podman, hardened and checked (`docs/code/containers.md`) |
+| `uv run seiaic-techlab ai models\|chat` | an OpenAI-compatible endpoint (Ollama, LiteLLM) on allowed hosts only |
+| `uv run seiaic-techlab mcp serve` | the lab's tools for AI agents over MCP (stdio), read-only unless `LAB_MCP_ALLOW_ACTIONS=1` |
+| `uv run seiaic-techlab android info\|shell <host>` | Android over ADB/TCP with the lab's key (`secrets/adbkey`), private addresses only |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
-| `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task check` | branch name, anatomy, versions, the security scan, tests (the pre-commit hook) |
+| `task scan` / `task secrets:scan` | bandit on the Python code / trufflehog over the git history |
+| `task spec:list` / `task spec:validate` | the plans of `openspec/` (OpenSpec): changes in progress and specs built / checked strictly |
+| `task browser:snapshot -- <url>` / `task browser:test` | a snapshot of a lab page in headless Chromium (Puppeteer) / its allow-list's red-team test |
 | `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
@@ -109,7 +120,7 @@ scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
   procedures/      common protocols and tasks (Python)
   builders/        one folder per image, binary, container or VM to build
     openwrt/       build.sh + gateway/, client/ first boots: OpenWrt images via Image Builder (Docker)
-  devtools/        flow.py: issue → branch → pull request, branch and version checks
+  devtools/        flow.py: the way from issue to branch to pull request; branch and version checks
 services/          the lab as code: main.tf (OpenTofu root), Taskfile.yml (lab:), compose.yml
   network/         phase 1: pool, virbr-wan/-lab/-mgmt, lab-gateway, lab-client (main.tf);
                    the test peer (compose.yml), net-check.sh, lab-ssh.sh

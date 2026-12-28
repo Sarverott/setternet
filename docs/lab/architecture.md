@@ -23,23 +23,21 @@ Later phases add the services VM (Debian + Podman) and the dev VM (Parrot OS):
 | setternet-mgmt | `virbr-mgmt` | 10.99.0.0/24, host .1 | the host (later: the dev VM's second card) | none: isolated |
 | (tunnel) | `wg0` on the gateway | 10.200.0.0/24, peer .1, gateway .2 | lab-gateway, the upstream | it *is* the way out |
 
-```
-                          ┌──────────────── host ────────────────┐
-                          │  uplink (your LAN)                    │
-                          │     ▲ NAT                             │
-                          │  virbr-wan 192.168.150.1              │
-                          │     │            test peer :51820 ◄─┐ │
-                          └─────┼───────────────────────────────┼─┘
-                                │ eth1 192.168.150.2            │ UDP
-                       ┌────────┴────────┐                      │
-                       │   lab-gateway   │── wg0 10.200.0.2 ────┘
-                       └────────┬────────┘
-                                │ eth0 (br-lan) 10.88.0.1
-                       virbr-lab (isolated)
-                                │
-                       ┌────────┴────────┐
-                       │   lab-client    │ 10.88.0.50, default route → 10.88.0.1
-                       └─────────────────┘
+```mermaid
+flowchart TB
+    subgraph host["host"]
+        uplink["uplink: your LAN"]
+        wan["virbr-wan 192.168.150.1<br/>NAT"]
+        peer["test peer<br/>192.168.150.1:51820/udp"]
+        uplink --- wan
+    end
+    gateway["lab-gateway<br/>eth1 192.168.150.2<br/>eth0 (br-lan) 10.88.0.1<br/>wg0 10.200.0.2"]
+    labnet["virbr-lab: isolated, the host has no address here"]
+    client["lab-client 10.88.0.50<br/>default route via 10.88.0.1"]
+    wan ---|"eth1"| gateway
+    gateway ===|"wg0, UDP to the peer"| peer
+    gateway ---|"eth0"| labnet
+    labnet --- client
 ```
 
 ## Why the shape is the protection

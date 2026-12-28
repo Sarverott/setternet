@@ -34,6 +34,13 @@ __pycache__
 target/
 Cargo.lock
 
+# the containers' data (mounts), this host's own
+data/containers/
+
+# the browser's throwaway profiles and its screenshots
+data/browser/
+data/screens/
+
 # OpenTofu: the lab's state belongs to its host; the lock file is kept
 .terraform/
 *.tfstate
