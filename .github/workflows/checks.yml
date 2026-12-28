@@ -27,6 +27,8 @@ jobs:
       - run: uv sync --frozen --all-extras
       - name: task check
         run: task check
+      - name: the browser's allow-list
+        run: task browser:test
       - name: the core (C + Rust)
         run: task core:test
       - name: conventional commits
