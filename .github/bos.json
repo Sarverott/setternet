@@ -65,6 +65,7 @@
 		"release": "master"
 	},
 	"versioning": {
+		"numbers":[0,1,0],
 		"tagPrefix": "v",
 		"bumps": {
 			"revision": "minor",
