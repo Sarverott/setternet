@@ -12,8 +12,9 @@ services:
     image: alpine:3
     container_name: setternet-wg-peer
     cap_add: [NET_ADMIN]
+    # only on virbr-wan (the address exists while the lab is up), never on the host's LAN
     ports:
-      - "51820:51820/udp"
+      - "192.168.150.1:51820:51820/udp"
     volumes:
       - ../../secrets/wg-peer.key:/run/wg/private.key:ro
       - ../../secrets/wg-gateway.pub:/run/wg/gateway.pub:ro
@@ -29,4 +30,5 @@ services:
         ip link set wg0 up
         echo "wg-peer: listening on 51820, tunnel 10.200.0.1"
         exec sleep infinity
-    restart: unless-stopped
+    # a stand-in for checks: started by task lab:peer only, not again after a reboot
+    restart: "no"
