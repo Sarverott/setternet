@@ -55,12 +55,12 @@ def test_versions_of_this_repository_agree():
 
 
 def test_versions_differ(tmp_path):
-    (tmp_path / "src/setternet").mkdir(parents=True)
+    (tmp_path / "src/seiaic-techlab/seiaic_techlab").mkdir(parents=True)
     (tmp_path / ".github").mkdir()
     (tmp_path / ".github/bos.json").write_text('{"versioning": {"numbers": [0, 2, 0]}}')
     (tmp_path / "pyproject.toml").write_text('[project]\nname = "setternet"\nversion = "0.2.0"\n')
     (tmp_path / "package.json").write_text(json.dumps({"version": "0.1.0"}))
-    (tmp_path / "src/setternet/__init__.py").write_text('__version__ = "0.2.0"\n')
+    (tmp_path / "src/seiaic-techlab/seiaic_techlab/__init__.py").write_text('__version__ = "0.2.0"\n')
     found = devflow.versions(tmp_path)
     assert found[".github/bos.json"] == "0.2.0"
     assert found["package.json"] == "0.1.0"
