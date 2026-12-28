@@ -63,6 +63,6 @@ tasks:
     cmds: ['tofu destroy -auto-approve -input=false {{.TOFU_VARS}}']
 
   console:
-    desc: 'a machine''s serial console, by LAB_CONSOLE_MODE (ssh: virsh console; password: 127.0.0.1 + root''s password), e.g. task lab:console -- gateway'
+    desc: 'a machine''s serial console by LAB_CONSOLE_MODE - virsh console in ssh mode, 127.0.0.1 and a root login in the other - e.g. task lab:console -- gateway'
     interactive: true
     cmds: ['{{.TECHLAB}} console connect {{.CLI_ARGS}}']

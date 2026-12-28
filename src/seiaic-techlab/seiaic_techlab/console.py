@@ -4,7 +4,7 @@
             `virsh console` on this host, `virsh -c qemu+ssh://<host>/system console` from
             elsewhere - so reaching it takes this host's account or an SSH key pair; no password
   password  the console listens on 127.0.0.1 (gateway 4501, client 4502) and asks for root's
-            password: generated, at least 32 printable keyboard characters, kept in
+            generated with at least 32 printable keyboard characters, kept in
             secrets/console-root.password; only its SHA-512 crypt hash goes into the image
 
 SSH into the machines stays key-only in both modes (dropbear: no password logins).
