@@ -37,6 +37,7 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | [code/ai-bridge.md](code/ai-bridge.md) | `seiaic-techlab ai`: Ollama and LiteLLM through one client with an SSRF guard |
 | [code/mcp.md](code/mcp.md) | `seiaic-techlab mcp serve`: the lab's tools for AI agents, read-only unless allowed |
 | [code/browser.md](code/browser.md) | a headless Chromium (Puppeteer) for the lab's own pages, every request checked |
+| [code/android.md](code/android.md) | `seiaic-techlab android`: Android devices over ADB in pure Python, private addresses only |
 | [code/layout.md](code/layout.md) | seiaic-techlab (the Python control of the lab) and the core in C and Rust: where, how to build and test |
 
 ## The way of working
