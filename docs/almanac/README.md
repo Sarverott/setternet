@@ -30,3 +30,4 @@ solve alone gets its case too, marked **open**, with the question that blocks it
 - [pipe-hid-failing-check](cataclistics/pipe-hid-failing-check.md): a pipe hid a failing check, and the PR was merged
 - [rebase-exec-empty-branch](cataclistics/rebase-exec-empty-branch.md): the pre-commit hook refused commits during a rebase
 - [hyphen-package-not-importable](cataclistics/hyphen-package-not-importable.md): a Python package folder with a hyphen
+- [test-canaries-flagged](cataclistics/test-canaries-flagged.md): test canaries were flagged as hardcoded passwords
