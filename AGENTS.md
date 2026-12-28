@@ -70,6 +70,8 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task` | every task of the project |
 | `task init MEMBER=<name>` | this clone: `uv sync`, `npm ci` (git hooks), who you are |
 | `task setup` / `task setup:check` | this host: OpenTofu and libvirt installed (sudo; `DRY_RUN=1` only prints) / what is there |
+| `task lab:up` / `task lab:peer` / `task lab:net-check` | the lab on this host (OpenTofu + libvirt) / the local WireGuard test peer / the kill-switch checked from lab-client |
+| `task lab:ssh -- gateway\|client [cmd]` / `task lab:down` | into a lab machine / the lab removed (images and secrets stay) |
 | `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
@@ -99,11 +101,14 @@ scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
   setup/           dependencies, common tools, network config, .env read/write
   procedures/      common protocols and tasks (Python)
   builders/        one folder per image, binary, container or VM to build
+    openwrt/       build.sh + gateway/, client/ first boots: OpenWrt images via Image Builder (Docker)
   devtools/        flow.py: issue → branch → pull request, branch and version checks
-services/          the lab as code: main.tf (OpenTofu), Taskfile.yml, compose.yml
-  network/         the network layer (gateway, WireGuard, DNS)
+services/          the lab as code: main.tf (OpenTofu root), Taskfile.yml (lab:), compose.yml
+  network/         phase 1: pool, virbr-wan/-lab/-mgmt, lab-gateway, lab-client (main.tf);
+                   the test peer (compose.yml), net-check.sh, lab-ssh.sh
   containers/      the services VM's containers (Podman compose)
-data/              manifest.json, compose.yml; logs-cache/ (nothing kept but its .gitignore)
+data/              manifest.json, compose.yml; logs-cache/, images/ (built images; gitignored)
+secrets/           the lab's keys (task lab:secrets); gitignored, never committed
 docs/devlog/       VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes
 docs/changelog/    the owner's words per phase, append-only
 docs/.agents/      agents' own notes; the owner reads, agents write

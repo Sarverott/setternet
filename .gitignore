@@ -28,3 +28,8 @@ Thumbs.db
 __pycache__
 *.py[cod]
 .pytest_cache/
+
+# OpenTofu: the lab's state belongs to its host; the lock file is kept
+.terraform/
+*.tfstate
+*.tfstate.*

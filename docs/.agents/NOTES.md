@@ -76,3 +76,36 @@ Agents write here; the owner reads. Findings, and what was not verified.
   version when #10 starts.
 - `task setup` belongs to the host now (the include); the clone's own setup
   (uv sync, npm ci) moved to `task init`.
+
+## 2026-12-28 — Cleo, #10 the armored pipe
+
+Done when, checked: `task lab:down`, `task lab:up` (1m51s from nothing), `task lab:peer`,
+`task lab:net-check` all ok — lab-client reaches 10.200.0.1 only through wg0, never
+192.168.150.1 nor 1.1.1.1, and nothing at all with wg0 down. Also right after a reboot.
+
+What it took (each cost a round, worth knowing again):
+- **Disks as files, not pool volumes.** libvirt 12 on Ubuntu 26.04: with
+  `<disk type='volume'>` virt-aa-helper writes no AppArmor rule for the image and QEMU
+  gets "Permission denied". The denial itself was hidden: "kauditd_printk_skb:
+  callbacks suppressed". Found by catching `/etc/apparmor.d/libvirt/libvirt-<uuid>.files`
+  during a start.
+- **The pool under `/var/lib/libvirt/images/`**: the only place virt-aa-helper's own
+  profile may read, which it needs to follow a qcow2 overlay to its backing image.
+- **Image Builder copies the modes of FILES.** A 0700 `files/etc` became `/etc` 0700 in
+  the image: ubusd could not read it and the boot stopped at "procd: - ubus -", no
+  console. Compared with the stock image (sha256 checked) to find it.
+- **Never boot a guest's overlay elsewhere**: a probe without NICs ran the one-time
+  first boot. `replace_triggered_by` now makes a new image mean a new overlay and VM.
+- The provider (0.9.9) tries to update a pool in place when its path changes, and fails;
+  `task lab:down` first.
+- The test peer runs in Docker (alpine + wireguard-tools, NET_ADMIN): the kernel module
+  loads by itself on `ip link add type wireguard`. Docker's NAT shows the gateway as
+  coming from the docker bridge; WireGuard does not mind.
+
+Not done, not verified:
+- DNS of the lab goes out through the WAN unless `LAB_WG_DNS` names the upstream's DNS.
+- Nothing tested against a real (corporate) upstream.
+- The serial consoles (127.0.0.1:4501, :4502) give a root shell to anyone on this host;
+  fine for a dev host, to be switched off once phase 4 rebuilds everything from code.
+- The gateway's own WAN traffic (its updates) past the host's NAT was not tried; Docker's
+  FORWARD policy may block virbr-wan → uplink.

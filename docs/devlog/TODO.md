@@ -24,10 +24,12 @@ The README's TODO: "reshaping this project to be proper BOS project".
 
 ## Phase 2: the armored pipe (milestone 1, phase 1 of ROADMAP)
 
-- [ ] libvirt networks `virbr-lab` and `virbr-mgmt` in OpenTofu
-- [ ] OpenWrt VM: first boot from `/etc/uci-defaults/`, WireGuard peer, firewall zones, MSS clamping
-- [ ] dnsmasq: `*.lab.internal`
-- [ ] the kill-switch test: a guest loses the network when `wg0` drops
+- [x] libvirt networks `virbr-wan`, `virbr-lab` and `virbr-mgmt`, the pool, in OpenTofu (`services/network/`, #10)
+- [x] OpenWrt VM: first boot from `/etc/uci-defaults/` baked by the Image Builder, WireGuard peer, firewall zones, MSS clamping (#10)
+- [x] dnsmasq: the domain `lab.internal` (the wildcard to the services VM comes with phase 2 of ROADMAP)
+- [x] the kill-switch test: `task lab:net-check` from lab-client, against the local test peer (`task lab:peer`) (#10)
+- [ ] DNS through the tunnel by default: without `LAB_WG_DNS` the gateway still asks its WAN for names
+- [ ] the real upstream: the owner's WireGuard settings in `.env`, `task lab:net-check` with `LAB_WG_PROBE`
 
 ## Phase 3: the drafts in lowercase readme.md
 

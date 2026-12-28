@@ -1,0 +1,32 @@
+# The local test peer: a stand-in for the upstream (the corporate WireGuard server) while
+# phase 1 is checked on this host. lab-gateway reaches it at 192.168.150.1:51820 (the host
+# on virbr-wan, published here); it answers in the tunnel as 10.200.0.1.
+#   task lab:peer        start it   (keys: secrets/wg-peer.key, secrets/wg-gateway.pub)
+#   task lab:peer:down   stop it
+# A real upstream replaces it through .env (LAB_WG_ENDPOINT, LAB_WG_PEER_PUBLIC_KEY, ...).
+
+name: setternet-network
+
+services:
+  wg-peer:
+    image: alpine:3
+    container_name: setternet-wg-peer
+    cap_add: [NET_ADMIN]
+    ports:
+      - "51820:51820/udp"
+    volumes:
+      - ../../secrets/wg-peer.key:/run/wg/private.key:ro
+      - ../../secrets/wg-gateway.pub:/run/wg/gateway.pub:ro
+    command:
+      - sh
+      - -euc
+      - |
+        apk add -q --no-cache wireguard-tools iproute2
+        ip link add wg0 type wireguard
+        wg set wg0 listen-port 51820 private-key /run/wg/private.key \
+          peer "$$(cat /run/wg/gateway.pub)" allowed-ips 10.200.0.2/32
+        ip address add 10.200.0.1/24 dev wg0
+        ip link set wg0 up
+        echo "wg-peer: listening on 51820, tunnel 10.200.0.1"
+        exec sleep infinity
+    restart: unless-stopped
