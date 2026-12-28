@@ -78,12 +78,23 @@ def category_of(labels: list[str]) -> str:
 
 
 def versions(root: Path = ROOT) -> dict[str, str | None]:
-    """The version written in every file that holds one (commitizen keeps them equal)."""
-    pyproject = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    """The version written in every file that holds one; bos.json is the source (Q6),
+    commitizen keeps the others equal to it."""
+    numbers = json.loads((root / ".github/bos.json").read_text()).get("versioning", {}).get("numbers")
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    name, pyproject = project["name"], project["version"]
+    lock = None
+    if (root / "uv.lock").exists():
+        lock = next(
+            (p["version"] for p in tomllib.loads((root / "uv.lock").read_text()).get("package", []) if p["name"] == name),
+            None,
+        )
     package = json.loads((root / "package.json").read_text()).get("version")
     init = re.search(r'^__version__\s*=\s*"([^"]+)"', (root / "src/setternet/__init__.py").read_text(), re.M)
     return {
+        ".github/bos.json": ".".join(map(str, numbers)) if numbers else None,
         "pyproject.toml": pyproject,
+        "uv.lock": lock,
         "package.json": package,
         "src/setternet/__init__.py": init[1] if init else None,
     }
