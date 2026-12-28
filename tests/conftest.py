@@ -157,6 +157,18 @@ class FakeMachine:
             pass
 
 
+@pytest.fixture(autouse=True)
+def no_lab_settings_from_the_shell(monkeypatch):
+    """Tests read their own settings files only. Under `task`, the root Taskfile loads .env
+    and .env.example into the environment, and the shell wins over files by design; left
+    there, those values would leak into every test (met in #57: an empty LAB_AI_MODEL)."""
+    import os
+
+    for name in list(os.environ):
+        if name.startswith(("LAB_", "OPENWRT_")):
+            monkeypatch.delenv(name)
+
+
 @pytest.fixture
 def ssh_lab(tmp_path):
     """A repository root with the lab's key, and two fake machines: a gateway, and a client
