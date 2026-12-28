@@ -3,6 +3,9 @@
 
 version: '3'
 
+# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task; the shell wins
+dotenv: ['.env']
+
 vars:
   # the bos command: from npm by default, or a local checkout of the core through $BOS
   BOS: '{{.BOS | default "npx --yes blacksmith-organization-system@latest"}}'
@@ -10,6 +13,9 @@ vars:
   DEVFLOW: uv run --frozen python scripts/devtools/flow.py
 
 includes:
+  lab:
+    taskfile: ./services/Taskfile.yml
+    dir: ./services
   setup:
     taskfile: ./scripts/setup/Taskfile.yml
     dir: ./scripts/setup
@@ -87,7 +93,7 @@ tasks:
     cmds: ['{{.DEVFLOW}} check-versions']
 
   bump:
-    desc: 'the next version from the commits since the last tag (commitizen): bos.json numbers, then every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
+    desc: 'a bump by hand, as bump.yml does it on events (Q7), e.g. task bump -- --increment PATCH --dry-run; not on a member branch'
     cmds:
       - uv run --frozen cz bump {{.CLI_ARGS}}
       - '{{.DEVFLOW}} check-versions'

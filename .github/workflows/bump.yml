@@ -1,0 +1,113 @@
+# The version moves by events (Q7, changelog phase 1):
+#   a pull request merged into development → PATCH (on development)
+#   a pull request merged into master      → MINOR (on master, then master back into development)
+#   a GitHub milestone closed              → MAJOR (on development)
+# commitizen writes .github/bos.json (the source), pyproject.toml, uv.lock, package.json,
+# src/setternet/__init__.py and CHANGELOG.md, and tags v<version>. Every bump is pushed to
+# `releasing` and made a GitHub release (release.yml).
+name: bump
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [development, master]
+  milestone:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: which number moves
+        type: choice
+        options: [PATCH, MINOR, MAJOR]
+      branch:
+        description: the branch that gets the bump
+        type: choice
+        options: [development, master]
+
+permissions:
+  contents: read
+
+# one bump at a time, none dropped
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          INPUT_INCREMENT: ${{ inputs.increment }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+        run: |
+          case "$EVENT" in
+            pull_request) branch="$BASE"; if [ "$BASE" = master ]; then increment=MINOR; else increment=PATCH; fi ;;
+            milestone) branch=development; increment=MAJOR ;;
+            workflow_dispatch) branch="$INPUT_BRANCH"; increment="$INPUT_INCREMENT" ;;
+          esac
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "increment=$increment" >> "$GITHUB_OUTPUT"
+          echo "$increment on $branch"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.plan.outputs.branch }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - name: who commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - id: bump
+        env:
+          INCREMENT: ${{ steps.plan.outputs.increment }}
+        run: |
+          uv run --frozen cz bump --yes --increment "$INCREMENT"
+          uv run --frozen python scripts/devtools/flow.py check-versions
+          echo "tag=v$(uv run --frozen cz version --project)" >> "$GITHUB_OUTPUT"
+
+      - name: push the bump, its tag, and releasing
+        env:
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          git push origin "HEAD:$BRANCH" "$TAG"
+          git push origin "HEAD:releasing" \
+            || echo "::warning::releasing has commits the bump does not; the release is made from $TAG anyway"
+
+      - name: master back into development
+        if: steps.plan.outputs.branch == 'master'
+        env:
+          TAG: ${{ steps.bump.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin development
+          git switch -c back-into-development origin/development
+          if git merge --no-ff master -m "chore(merge): master $TAG back into development"; then
+            git push origin HEAD:development
+          else
+            # the versions conflict when development moved meanwhile: a person settles it
+            git merge --abort
+            gh pr create --base development --head master \
+              --title "chore(merge): master $TAG back into development" \
+              --body "development moved while $TAG was made; the versions conflict. Keep $TAG's numbers."
+          fi
+
+  release:
+    needs: bump
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.bump.outputs.tag }}

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# The lab as code (ROADMAP, milestone 1). Included by the root Taskfile as `lab:` (runs in
+# this directory). Needs the host set up first: task setup, task setup:check.
+
+version: '3'
+
+includes:
+  network:
+    taskfile: ./network/Taskfile.yml
+    dir: ./network
+    flatten: true
+
+tasks:
+  secrets:
+    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer), only those missing
+    cmds: [../scripts/setup/lab-secrets.sh]
+
+  images:
+    desc: the OpenWrt images of lab-gateway and lab-client (Image Builder in Docker), when their inputs changed
+    deps: [secrets]
+    sources:
+      - ../scripts/builders/openwrt/**/*
+      - ../secrets/*
+      - ../.env
+    generates:
+      - ../data/images/openwrt-gateway.img
+      - ../data/images/openwrt-client.img
+    cmds:
+      - ../scripts/builders/openwrt/build.sh gateway
+      - ../scripts/builders/openwrt/build.sh client
+
+  up:
+    desc: 'the lab on this host: images, then OpenTofu (networks, pool, VMs in qemu:///system); a new image means new machines'
+    deps: [images]
+    cmds:
+      - tofu init -input=false > /dev/null
+      - tofu apply -auto-approve -input=false
+
+  plan:
+    desc: what task lab:up would change (OpenTofu plan)
+    cmds:
+      - tofu init -input=false > /dev/null
+      - tofu plan -input=false
+
+  down:
+    desc: remove the lab from this host (VMs, their disks, networks, pool); images and secrets stay
+    prompt: destroy the lab's VMs, disks and networks on this host?
+    cmds: [tofu destroy -auto-approve -input=false]

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# The network layer of the lab: the test peer and the checks. Flattened into lab: by
+# services/Taskfile.yml (runs in this directory).
+
+version: '3'
+
+tasks:
+  peer:
+    desc: 'the local test peer of WireGuard (a container on 192.168.150.1:51820), the stand-in upstream'
+    cmds:
+      - docker compose up -d
+      # a new container behind Docker's NAT is not found by the gateway's old UDP flow: its
+      # conntrack entry still points at the container before, and keepalives keep it alive.
+      # wg0 started again takes a new port, so a new flow. (No gateway yet: nothing to do.)
+      - ./lab-ssh.sh gateway 'ifup wg0' 2> /dev/null || true
+
+  peer:down:
+    desc: stop the local test peer
+    cmds: [docker compose down]
+
+  net-check:
+    desc: 'the kill-switch, checked from lab-client: the peer through wg0 only, nothing at all with wg0 down'
+    cmds: [./net-check.sh]
+
+  ssh:
+    desc: 'into a machine of the lab, e.g. task lab:ssh -- gateway, task lab:ssh -- client uname -a'
+    interactive: true
+    cmds: ['./lab-ssh.sh {{.CLI_ARGS}}']

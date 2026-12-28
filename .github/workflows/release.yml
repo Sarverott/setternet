@@ -1,0 +1,61 @@
+# A GitHub release of a version's tag, its notes from CHANGELOG.md. Started by bump.yml
+# after each bump, or by a person pushing to `releasing` (pushes made by the workflows'
+# own token start no workflow, so bump.yml calls this one itself).
+# Patch versions are pre-releases; minor and major ones are releases.
+name: release
+
+on:
+  push:
+    branches: [releasing]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+          fetch-depth: 0
+
+      - id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            tag="$INPUT_TAG"
+          else
+            tag="v$(jq -r '.versioning.numbers | map(tostring) | join(".")' .github/bos.json)"
+            if ! git tag --points-at HEAD | grep -qx "$tag"; then
+              echo "::error::$tag does not point at this commit of releasing: bump first (bump.yml or task bump)"
+              exit 1
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: the release
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is released already"
+            exit 0
+          fi
+          # the section of CHANGELOG.md under "## <tag> (<date>)"
+          awk -v tag="$TAG" '
+            $0 ~ "^## " tag "( |$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Version $TAG." > notes.md
+          prerelease=""
+          case "$TAG" in *.0) ;; *) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md $prerelease
