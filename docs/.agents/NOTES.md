@@ -112,6 +112,13 @@ Not done, not verified:
   console` from another machine (no second host here).
 - The gateway's own WAN traffic (its updates) past the host's NAT was not tried; Docker's
   FORWARD policy may block traffic from virbr-wan to the uplink.
+- The control plane (#49 to #63), not verified: a real chat answer (no model was
+  downloaded), LiteLLM, Podman itself (Docker stood in), an MCP session from Claude Code or
+  OpenCode, a real Android device (the headless emulator never authorizes a key; almanac:
+  adb-key-headless-emulator). Verified on this host: `ssh trust/run` on gateway and client
+  (fingerprint equal to ssh-keyscan's), the API with curl (401, 400 on a foreign Host),
+  a hardened container (CapEff zero), Ollama's model list, Chromium blocking a page's
+  outside requests.
 - **A new test peer is not found by the old tunnel** (#25): Docker's conntrack entry for
   the gateway's UDP flow still points at the removed container, and the 25 s keepalives
   keep it from expiring. `task lab:peer` starts wg0 again (new port, new flow). The same

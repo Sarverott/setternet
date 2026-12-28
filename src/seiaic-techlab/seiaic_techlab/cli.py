@@ -10,7 +10,7 @@
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
   seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
   seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
-  seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (token: secrets/api.token)
+  seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (its token is in secrets/api.token)
   seiaic-techlab api token [--show]     the API's token made when missing
   seiaic-techlab api openapi [--write]  the OpenAPI document (--write: docs/api/openapi.json)
   seiaic-techlab containers ps|run|stop|rm [--on <machine>]   containers through Podman, checked
