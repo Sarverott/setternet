@@ -1,0 +1,93 @@
+### about `setternet` architecture and scheme of operation
+
+- every instance represents organization group in federation binded by mixture of technologies
+  - [matrix protocol](https://github.com/matrix-org) 
+    - https://github.com/matrix-org/matrix-js-sdk
+    - https://github.com/matrix-org/matrix-rust-sdk
+    - https://github.com/matrix-org/matrix-appservice-node
+    - https://github.com/matrix-org/gomatrixserverlib
+    - https://github.com/matrix-org/mautrix-go
+    - https://github.com/matrix-org/gomatrix
+  - [NATS system network](https://github.com/nats-io)
+  - some of routing and tunneling stuff
+    - wireguard
+    - tailscale
+    - cloudflare
+    - ngrok
+    - [Traefik domain management](https://doc.traefik.io)
+  - [cosmos blockchain environment](https://github.com/cosmos/cosmos-sdk)
+    - https://github.com/cosmos/cosmos-sdk
+    - https://github.com/ignite/cli
+    - https://github.com/cometbft/cometbft-db
+    - https://github.com/cosmos/ibc-go
+    - https://github.com/cosmology-tech/starship
+    - https://github.com/cosmos/evm
+    - https://github.com/hyperweb-io/create-interchain-app
+  - commonly well-known protocols and standards in reused, redefined or reshaped edition
+    - https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol
+    - https://en.wikipedia.org/wiki/File_Transfer_Protocol
+    - https://en.wikipedia.org/wiki/Tor_(network)
+    - https://en.wikipedia.org/wiki/InterPlanetary_File_System
+    - https://en.wikipedia.org/wiki/Git
+    - https://en.wikipedia.org/wiki/Initiative_for_Open_Authentication
+    - https://en.wikipedia.org/wiki/FIDO_Alliance
+    - https://en.wikipedia.org/wiki/Self-sovereign_identity
+    - https://en.wikipedia.org/wiki/YubiKey
+    - https://en.wikipedia.org/wiki/WebAuthn
+    - https://en.wikipedia.org/wiki/CBOR#Object_signing_and_encryption
+    - https://en.wikipedia.org/wiki/OpenID#OpenID_Connect_(OIDC)
+    - https://en.wikipedia.org/wiki/OAuth#OAuth_2.0
+    - https://en.wikipedia.org/wiki/Security_Assertion_Markup_Language
+    - https://en.wikipedia.org/wiki/IndieAuth
+    - https://en.wikipedia.org/wiki/Mozilla_Persona
+    - https://en.wikipedia.org/wiki/WebID
+    - https://en.wikipedia.org/wiki/Liberty_Alliance
+    - https://en.wikipedia.org/wiki/WS-Federation
+    - https://en.wikipedia.org/wiki/Central_Authentication_Service
+    - https://en.wikipedia.org/wiki/Identity_management
+    - https://en.wikipedia.org/wiki/Authorization_OSID
+    - https://en.wikipedia.org/wiki/XACML
+    - https://en.wikipedia.org/wiki/Identity_and_access_management
+    - https://en.wikipedia.org/wiki/Federated_identity
+    - https://en.wikipedia.org/wiki/Namespace
+    - https://en.wikipedia.org/wiki/Decentralized_identifiers
+    - https://en.wikipedia.org/wiki/Seventh_Framework_Programme
+    - https://en.wikipedia.org/wiki/Object_identifier
+    - https://en.wikipedia.org/wiki/Central_Authentication_Service
+    - https://en.wikipedia.org/wiki/Identity_threat_detection_and_response
+    - https://en.wikipedia.org/wiki/Identity_provider
+    - https://en.wikipedia.org/wiki/Identity_driven_networking
+    - https://en.wikipedia.org/wiki/Identity_verification_service
+    - https://en.wikipedia.org/wiki/Identity-based_security
+    - https://en.wikipedia.org/wiki/Multi-factor_authentication
+    - https://en.wikipedia.org/wiki/Online_identity_management
+    - https://en.wikipedia.org/wiki/Role-based_access_control
+    - https://en.wikipedia.org/wiki/User_modeling
+    - https://en.wikipedia.org/wiki/Single_sign-on
+    - https://en.wikipedia.org/wiki/Communication_protocol
+    - https://en.wikipedia.org/wiki/Link_access_procedure
+    - https://en.wikipedia.org/wiki/Tunneling_protocol
+    - https://en.wikipedia.org/wiki/Internet_Architecture_Board
+- every person that is in organization must be officialy declared member of it
+  - [...]
+- systems to be involved
+  - solana
+  - cosmos sdk
+  - cosmwasm
+  - metaplex candy machine
+  - evm
+  - arveawe
+  - git
+  - tor
+  - torrent
+  - ipfs
+  - ipns
+  - ocid
+  - openai api
+  - traefik
+  - docker
+  - gitea
+  - ollama
+  - webauthn
+  - ssh
+  - caddy

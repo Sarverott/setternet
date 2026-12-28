@@ -1,0 +1,28 @@
+# TODO
+
+## Phase 1: a proper BOS project
+
+The README's TODO: "reshaping this project to be proper BOS project".
+
+- [x] standard anatomy: `LICENSE`, `AGENTS.md` + `CLAUDE.md`, `Taskfile.yml`, `src/`, `tests/`, `.github/`
+- [x] the craft loop in `.github/bos.json`, `.github/AUTHORS`, community files
+- [x] the devlog: README, TODO, ROADMAP, BRAINSTORM, ORDERS, INQUIRIES, Taskfile
+- [x] licence MIT, as the gist says
+- [x] Python project with uv (`pyproject.toml`, `src/setternet/`), `package.json` for the hooks
+- [x] one version in pyproject.toml, uv.lock, package.json, `__init__.py`; bumped only by commitizen (`task bump`)
+- [x] `.github/bos.json` `versioning.numbers` as the version's source (Q6): commitizen provider `bos`
+- [x] the owner's drafts renamed `scrapnote-<UNIXUSAT>.<name>.md`; VISION.md
+- [x] answers Q2-Q6 moved into the changelog
+- [x] conventional commits checked by commitizen (husky `commit-msg`), `task check` before every commit
+- [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `tools/devflow.py`, feeders in `bos.json`, issue templates, `task github:labels`
+- [ ] the four labels on GitHub (`task github:labels`, owner's move)
+- [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
+- [ ] CI: `task check` and `cz check` on pull requests (`.github/workflows/`)
+- [ ] milestone 1 and its phases as GitHub milestones and issues
+
+## Phase 2: the armored pipe (milestone 1, phase 1 of ROADMAP)
+
+- [ ] libvirt networks `virbr-lab` and `virbr-mgmt` in OpenTofu
+- [ ] OpenWrt VM: first boot from `/etc/uci-defaults/`, WireGuard peer, firewall zones, MSS clamping
+- [ ] dnsmasq: `*.lab.internal`
+- [ ] the kill-switch test: a guest loses the network when `wg0` drops

@@ -1,0 +1,2 @@
+# only branches that follow the rules leave this machine
+uv run --frozen python tools/devflow.py check-branch

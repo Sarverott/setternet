@@ -1,0 +1,2 @@
+# conventional commits, checked by commitizen (pyproject.toml [tool.commitizen])
+uv run --frozen cz check --allow-abort --commit-msg-file "$1"

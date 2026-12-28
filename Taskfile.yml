@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  # the bos command: from npm by default, or a local checkout of the core through $BOS
+  BOS: '{{.BOS | default "npx --yes blacksmith-organization-system@latest"}}'
+  ANATOMY: README.md LICENSE AGENTS.md CLAUDE.md Taskfile.yml src docs tests .github
+  DEVFLOW: uv run --frozen python tools/devflow.py
+
+includes:
+  devlog:
+    taskfile: ./docs/devlog/Taskfile.yml
+    dir: ./docs/devlog
+
+tasks:
+  default:
+    desc: every task with one line each
+    cmds: [task --list]
+    silent: true
+
+  setup:
+    desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci → husky); MEMBER=<name> also sets who you are'
+    cmds:
+      - uv sync
+      - npm ci --no-audit --no-fund
+      - '{{if .MEMBER}}git config bos.member {{.MEMBER}}{{end}}'
+
+  # --- the BOS core ---------------------------------------------------------------
+
+  bos:
+    desc: 'any command of the BOS core, e.g. task bos -- workshop locate'
+    cmds: ['{{.BOS}} {{.CLI_ARGS}}']
+
+  status:
+    desc: the workshop as BOS sees it (reads only)
+    cmds: ['{{.BOS}} workshop status']
+
+  flow:
+    desc: the craft loop of .github/bos.json and the forward step of the current branch
+    cmds:
+      - '{{.BOS}} flow explain'
+      - '{{.BOS}} flow next "$(git branch --show-current)"'
+
+  authors:
+    desc: .github/AUTHORS from the commits - first what would change, then a yes
+    prompt: write these entries into .github/AUTHORS?
+    cmds:
+      - '{{.BOS}} project authors --dryRun'
+      - '{{.BOS}} project authors'
+
+  # --- issue → branch → pull request ------------------------------------------------
+
+  issue:new:
+    desc: 'open an issue on GitHub and start its branch, e.g. task issue:new -- feature "OpenWrt gateway VM"'
+    cmds: ['{{.DEVFLOW}} new {{.CLI_ARGS}}']
+
+  issue:start:
+    desc: 'a branch dev-<MEMBER>/<category>/<title> for an open issue, from dev/<MEMBER>, e.g. task issue:start -- 12'
+    cmds: ['{{.DEVFLOW}} start {{.CLI_ARGS}}']
+
+  issue:pr:
+    desc: 'push the issue branch and open its pull request into dev/<MEMBER> ("Closes #<n>"); -- --draft for a draft'
+    cmds: ['{{.DEVFLOW}} pr {{.CLI_ARGS}}']
+
+  branch:check:
+    desc: 'whether a branch (the current one by default) follows the naming rules'
+    cmds: ['{{.DEVFLOW}} check-branch {{.CLI_ARGS}}']
+
+  github:labels:
+    desc: the labels of issue categories (feature, bug, request, inquiry) on GitHub; existing ones are updated
+    prompt: create or update the four category labels on GitHub?
+    cmds:
+      - gh label create feature --force --color 1D76DB --description "a new ability"
+      - gh label create bug     --force --color D73A4A --description "something does not work as it should"
+      - gh label create request --force --color 0E8A16 --description "a change asked for by a user or a member"
+      - gh label create inquiry --force --color FBCA04 --description "a question to settle before anything is built"
+
+  # --- versions ---------------------------------------------------------------------
+
+  version:
+    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py)
+    cmds: ['{{.DEVFLOW}} check-versions']
+
+  bump:
+    desc: 'the next version from the commits since the last tag (commitizen): bos.json numbers, then every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
+    cmds:
+      - uv run --frozen cz bump {{.CLI_ARGS}}
+      - '{{.DEVFLOW}} check-versions'
+
+  commit:
+    desc: a conventional commit asked for step by step (commitizen)
+    interactive: true
+    cmds: [uv run --frozen cz commit]
+
+  # --- checks -----------------------------------------------------------------------
+
+  anatomy:
+    desc: the parts of the standard BOS anatomy this project lacks (fails when one is missing)
+    silent: true
+    cmds:
+      - |
+        missing=0
+        for part in {{.ANATOMY}}; do
+          [ -e "$part" ] || { echo "missing: $part"; missing=1; }
+        done
+        [ "$missing" = 0 ] && echo "anatomy complete"
+        exit $missing
+
+  test:
+    desc: the tests (pytest)
+    cmds: ['uv run --frozen pytest -q {{.CLI_ARGS}}']
+
+  check:
+    desc: everything that has to pass before a commit (the pre-commit hook runs it)
+    cmds:
+      - task: branch:check
+      - task: anatomy
+      - task: version
+      - task: test
