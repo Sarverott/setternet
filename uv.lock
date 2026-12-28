@@ -918,6 +918,9 @@ version = "0.1.4"
 source = { editable = "." }
 
 [package.optional-dependencies]
+ai = [
+    { name = "httpx" },
+]
 api = [
     { name = "fastapi" },
     { name = "uvicorn" },
@@ -938,10 +941,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", marker = "extra == 'api'", specifier = ">=0.120" },
+    { name = "httpx", marker = "extra == 'ai'", specifier = ">=0.28" },
     { name = "paramiko", marker = "extra == 'ssh'", specifier = ">=4.0" },
     { name = "uvicorn", marker = "extra == 'api'", specifier = ">=0.38" },
 ]
-provides-extras = ["ssh", "api"]
+provides-extras = ["ssh", "api", "ai"]
 
 [package.metadata.requires-dev]
 dev = [
