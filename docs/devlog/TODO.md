@@ -10,6 +10,9 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [x] licence MIT, as the gist says
 - [x] Python project with uv (`pyproject.toml`, `src/setternet/`), `package.json` for the hooks
 - [x] one version in pyproject.toml, uv.lock, package.json, `__init__.py`; bumped only by commitizen (`task bump`)
+- [x] `.github/bos.json` `versioning.numbers` as the version's source (Q6): commitizen provider `bos`
+- [x] the owner's drafts renamed `scrapnote-<UNIXUSAT>.<name>.md`; VISION.md
+- [x] answers Q2-Q6 moved into the changelog
 - [x] conventional commits checked by commitizen (husky `commit-msg`), `task check` before every commit
 - [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `tools/devflow.py`, feeders in `bos.json`, issue templates, `task github:labels`
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
