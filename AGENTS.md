@@ -21,7 +21,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    it changed and why; a member commits them or confirms the agent by writing
    it into `AUTHORS`. A confirmed AI signs every commit with its name and the
    model it runs on, e.g. `Co-Authored-By: Cleo (Claude Opus 5.5) <noreply@anthropic.com>`.
-2. **Issue → branch → pull request** (`.github/CONTRIBUTING.md`, `tools/devflow.py`).
+2. **Issue → branch → pull request** (`.github/CONTRIBUTING.md`, `scripts/devtools/flow.py`).
    Every feature, bug, request or inquiry is an issue with that one label. Its
    work goes on `dev-<MEMBER>/<category>/<short-title>` (made from
    `dev/<MEMBER>` by `task issue:start -- <n>`), one conventional commit per
@@ -91,7 +91,7 @@ package.json       the version's twin, husky for the git hooks (.husky/)
 compose.yml        empty: services come with milestone 1, phase 2
 src/setternet/     the Python package; _cz.py: commitizen's bos provider
 tests/             pytest
-tools/devflow.py   issue → branch → pull request, branch and version checks
+scripts/devtools/flow.py  issue → branch → pull request, branch and version checks
 data/              empty, kept from the old layout
 docs/devlog/       VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes
 docs/changelog/    the owner's words per phase, append-only

@@ -6,7 +6,7 @@
       → development                             the member's branch lands, then the BOS loop
 
 Run through Task (`task issue:new`, `task issue:start`, `task issue:pr`, `task branch:check`,
-`task version:check`) or as `uv run python tools/devflow.py <command>`.
+`task version`) or as `uv run python scripts/devtools/flow.py <command>`.
 The member comes from $MEMBER, else from `git config bos.member`.
 """
 
@@ -20,7 +20,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]  # scripts/devtools/flow.py → the repository
 
 # the labels of issues and the middle part of a branch's name
 CATEGORIES = ("feature", "bug", "request", "inquiry")
@@ -167,7 +167,7 @@ def pr(draft: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="devflow", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="flow", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("start", help="a branch for an open issue, from dev/<MEMBER>")
     p.add_argument("issue", type=int)

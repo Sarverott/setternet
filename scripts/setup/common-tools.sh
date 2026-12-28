@@ -1,0 +1,1 @@
+# known linux package management install like apk and else like that

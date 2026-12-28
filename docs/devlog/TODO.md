@@ -14,7 +14,7 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [x] the owner's drafts renamed `scrapnote-<UNIXUSAT>.<name>.md`; VISION.md
 - [x] answers Q2-Q6 moved into the changelog
 - [x] conventional commits checked by commitizen (husky `commit-msg`), `task check` before every commit
-- [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `tools/devflow.py`, feeders in `bos.json`, issue templates, `task github:labels`
+- [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `scripts/devtools/flow.py`, feeders in `bos.json`, issue templates, `task github:labels`
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
 - [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
 - [ ] CI: `task check` and `cz check` on pull requests (`.github/workflows/`)

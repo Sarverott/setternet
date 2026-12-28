@@ -1,0 +1,1 @@
+propably some iso or stuff requires compiling - here place these builder toolkits customized if these configs like that will help us: folder-per-image / folder-per-binary / folder-per-container / folder-per-vm
