@@ -16,6 +16,10 @@ Issues = "https://github.com/Sarverott/setternet/issues"
 [project.scripts]
 setternet = "setternet:main"
 
+# commitizen's `bos` provider: .github/bos.json versioning.numbers is the version's source (Q6)
+[project.entry-points."commitizen.provider"]
+bos = "setternet._cz:BosProvider"
+
 [build-system]
 requires = ["uv_build>=0.12.20,<0.13.0"]
 build-backend = "uv_build"
@@ -31,11 +35,12 @@ testpaths = ["tests"]
 pythonpath = ["tools"]
 
 # Conventional commits checked by the commit-msg hook (.husky/commit-msg), and the one
-# bump of the project: `task bump` raises pyproject.toml (+ uv.lock), package.json and
-# src/setternet/__init__.py together, writes CHANGELOG.md and tags v<version>.
+# bump of the project: `task bump` raises .github/bos.json versioning.numbers (the source,
+# Q6), then pyproject.toml + uv.lock, package.json and src/setternet/__init__.py together,
+# writes CHANGELOG.md and tags v<version>.
 [tool.commitizen]
 name = "cz_conventional_commits"
-version_provider = "uv"
+version_provider = "bos"
 version_scheme = "semver2"
 tag_format = "v$version"
 major_version_zero = true
