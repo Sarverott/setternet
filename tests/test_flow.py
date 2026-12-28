@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import devflow
+import flow as devflow
 
 
 @pytest.mark.parametrize(

@@ -32,7 +32,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tools"]
+pythonpath = ["scripts/devtools"]
 
 # Conventional commits checked by the commit-msg hook (.husky/commit-msg), and the one
 # bump of the project: `task bump` raises .github/bos.json versioning.numbers (the source,

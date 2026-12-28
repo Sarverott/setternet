@@ -7,7 +7,7 @@ vars:
   # the bos command: from npm by default, or a local checkout of the core through $BOS
   BOS: '{{.BOS | default "npx --yes blacksmith-organization-system@latest"}}'
   ANATOMY: README.md LICENSE AGENTS.md CLAUDE.md Taskfile.yml src docs tests .github
-  DEVFLOW: uv run --frozen python tools/devflow.py
+  DEVFLOW: uv run --frozen python scripts/devtools/flow.py
 
 includes:
   devlog:
