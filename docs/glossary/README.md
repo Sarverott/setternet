@@ -26,6 +26,7 @@ sarcophag...) are explained in the BOS glossary:
 | [Test peer](test-peer.md) | A container on the host (alpine + wireguard-tools) that plays the [upstream](upstream.md) while the lab is checked: 10.200.0.1 in the tunnel, listening on 192.168.150.1:51820. |
 | [Upstream](upstream.md) | The WireGuard server at the other end of the lab's tunnel: the only place the lab's traffic may go. |
 | [virbr-wan, virbr-lab, virbr-mgmt](lab-networks.md) | The lab's three libvirt networks: **wan** (192.168.150.0/24, NAT, only the gateway is on it), **lab** (10.88.0.0/24, isolated, the gateway is its router), **mgmt** (10.99.0.0/24, isolated, the host and later the dev VM). |
+| [The core](core.md) | The C and Rust part in `src/setternet/`: one static library with a C ABI, built by CMake and cargo from the root. |
 | [seiaic-techlab](seiaic-techlab.md) | The Python control of the lab (`src/seiaic-techlab/`, package `seiaic_techlab`): inspect, create, adjust, destroy. |
 
 ## The way of working

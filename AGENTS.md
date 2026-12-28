@@ -45,8 +45,9 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    apokaliptium) goes to `~/__WORKSHOP/forge/NOTES-for-repositories.md`,
    never into that repository itself.
 7. **One version, one bumper.** `.github/bos.json` `versioning.numbers` is
-   the source (Q6); `pyproject.toml`, `uv.lock`, `package.json` and
-   `src/seiaic-techlab/seiaic_techlab/__init__.py` hold the same version (`task version`). Only
+   the source (Q6); `pyproject.toml`, `uv.lock`, `package.json`,
+   `src/seiaic-techlab/seiaic_techlab/__init__.py` and `Cargo.toml` hold the
+   same version (CMake reads bos.json itself) (`task version`). Only
    commitizen (provider `bos` in `src/seiaic-techlab/seiaic_techlab/_cz.py`) changes it, run by
    `.github/workflows/bump.yml` on events (Q7): PATCH per pull request merged
    into `development`, MINOR on `master`, MAJOR per closed milestone. Never
@@ -76,6 +77,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
 | `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
 | `task status` | the workshop as BOS sees it, findings about this project included |
