@@ -157,10 +157,23 @@ tasks:
     desc: the tests (pytest)
     cmds: ['uv run --frozen pytest -q {{.CLI_ARGS}}']
 
+  scan:
+    desc: 'the static security scan of the Python code (bandit): any finding fails, but the four of the project''s own pattern'
+    # skipped, as they are the pattern the project chose (argument lists checked by guard):
+    # B404 importing subprocess, B603 subprocess without a shell, B606 exec without a shell,
+    # B607 an executable found on PATH. shell=True (B602, B605) and the rest stay on.
+    cmds: ['uv run --frozen bandit -q -r src/seiaic-techlab scripts/devtools -l -s B404,B603,B606,B607']
+
+  secrets:scan:
+    desc: 'the whole git history scanned for secrets (trufflehog in Docker, verified findings fail)'
+    cmds:
+      - docker run --rm -v "$PWD:/repo:ro" trufflesecurity/trufflehog:latest git file:///repo --no-update --fail --results=verified,unknown
+
   check:
     desc: everything that has to pass before a commit (the pre-commit hook runs it)
     cmds:
       - task: branch:check
       - task: anatomy
       - task: version
+      - task: scan
       - task: test

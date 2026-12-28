@@ -32,6 +32,7 @@ module-name = "seiaic_techlab"
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
     "commitizen>=4.21.2",
     "pytest>=9.2.0",
 ]

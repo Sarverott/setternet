@@ -30,6 +30,7 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 
 | Page | What it explains |
 | ---- | ---------------- |
+| [code/blue-team.md](code/blue-team.md) | how the code defends itself: the shared checks, the red team's samples, the scans |
 | [code/layout.md](code/layout.md) | seiaic-techlab (the Python control of the lab) and the core in C and Rust: where, how to build and test |
 
 ## The way of working
