@@ -84,7 +84,7 @@ tasks:
     cmds: ['{{.DEVFLOW}} check-versions']
 
   bump:
-    desc: 'the next version from the commits since the last tag (commitizen): bos.json numbers, then every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
+    desc: 'a bump by hand, as bump.yml does it on events (Q7), e.g. task bump -- --increment PATCH --dry-run; not on a member branch'
     cmds:
       - uv run --frozen cz bump {{.CLI_ARGS}}
       - '{{.DEVFLOW}} check-versions'
