@@ -6,8 +6,8 @@ Report a vulnerability privately by e-mail to **sett@sarverott.com**, not in
 a public issue. Write what you found, how to repeat it and what it exposes.
 
 **The project is an early prototype, not secured for real use.** Its known weaknesses
-(a root shell on the lab's serial consoles for anyone logged into the host, DNS outside
-the tunnel unless configured, keys unencrypted on disk, and more) are listed in
+(DNS outside the tunnel unless configured, keys unencrypted on disk, one SSH key for
+every machine, and more) are listed in
 [docs/lab/security.md](../docs/lab/security.md); there is no need to report those.
 
 ## What counts here

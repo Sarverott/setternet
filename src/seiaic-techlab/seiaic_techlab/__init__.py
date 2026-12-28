@@ -4,4 +4,6 @@ __version__ = "0.1.2"
 
 
 def main() -> None:
-    print(f"seiaic-techlab {__version__}")
+    from .cli import main as cli
+
+    cli()

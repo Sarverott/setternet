@@ -28,7 +28,9 @@ On its first boot OpenWrt runs the script once and deletes it.
 
 ## The settings
 
-Read from the environment or from `.env` in the repository's root (every task reads it).
+Read from the shell, then `.env` in the repository's root (yours, gitignored), then
+`.env.example` (the defaults, committed); every task reads them, and
+`uv run seiaic-techlab config` shows what counts and where it comes from.
 A changed setting means a new image: `task lab:up` rebuilds it and makes the machines again.
 
 | Setting | Default | Meaning |

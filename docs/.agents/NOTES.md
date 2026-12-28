@@ -105,8 +105,11 @@ What it took (each cost a round, worth knowing again):
 Not done, not verified:
 - DNS of the lab goes out through the WAN unless `LAB_WG_DNS` names the upstream's DNS.
 - Nothing tested against a real (corporate) upstream.
-- The serial consoles (127.0.0.1:4501, :4502) give a root shell to anyone on this host;
-  fine for a dev host, to be switched off once phase 4 rebuilds everything from code.
+- The serial consoles: protected since #33 (`LAB_CONSOLE_MODE`). Verified on this host:
+  ssh mode, no listener on 4501/4502 and a shell through `virsh console` on both
+  machines; password mode, no shell before login, a wrong password refused, the right one
+  let in (busybox login takes the $6$ hash). Not tried: `virsh -c qemu+ssh://<host>/system
+  console` from another machine (no second host here).
 - The gateway's own WAN traffic (its updates) past the host's NAT was not tried; Docker's
   FORWARD policy may block virbr-wan → uplink.
 - **A new test peer is not found by the old tunnel** (#25): Docker's conntrack entry for

@@ -11,14 +11,21 @@ terraform {
   }
 }
 
+variable "console_mode" {
+  type        = string
+  default     = "ssh"
+  description = "the serial consoles: ssh or password (LAB_CONSOLE_MODE, given by task lab:up)"
+}
+
 provider "libvirt" {
   uri = "qemu:///system"
 }
 
 # phase 1, the armored pipe: the networks and the gateway (#10)
 module "network" {
-  source = "./network"
-  images = abspath("${path.root}/../data/images")
+  source       = "./network"
+  images       = abspath("${path.root}/../data/images")
+  console_mode = var.console_mode
 }
 
 output "network" {
