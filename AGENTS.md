@@ -109,6 +109,9 @@ services/          the lab as code: main.tf (OpenTofu root), Taskfile.yml (lab:)
   containers/      the services VM's containers (Podman compose)
 data/              manifest.json, compose.yml; logs-cache/, images/ (built images; gitignored)
 secrets/           the lab's keys (task lab:secrets); gitignored, never committed
+docs/              README.md (the index), GETTING_STARTED.md, INSTALLATION.md
+  lab/  workflow/  chapters, one topic per file
+  glossary/        the project's own words, one page each
 docs/devlog/       VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes
 docs/changelog/    the owner's words per phase, append-only
 docs/.agents/      agents' own notes; the owner reads, agents write
