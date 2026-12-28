@@ -1,0 +1,42 @@
+# Documentation of setternet
+
+Keep ideas simple: every concept here is a collection of steps, and every step can be
+done, checked and seen done. Start at the top; go deeper only when you need to.
+
+## Start here
+
+| Page | For |
+| ---- | --- |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | the first run: from a clone to a lab that proves its kill-switch |
+| [INSTALLATION.md](INSTALLATION.md) | what the host needs, what `task setup` installs, and how to check it |
+
+## The lab
+
+| Page | What it explains |
+| ---- | ---------------- |
+| [lab/architecture.md](lab/architecture.md) | the machines, the three networks, their addresses, and why the shape is the protection |
+| [lab/gateway.md](lab/gateway.md) | lab-gateway: its image, its first boot, its zones, and the settings to point it at a real upstream |
+| [lab/checks.md](lab/checks.md) | `task lab:net-check`: every probe, and what a failure means |
+| [lab/security.md](lab/security.md) | **what is protected and what is not yet** — read before running it anywhere that matters |
+| [lab/troubleshooting.md](lab/troubleshooting.md) | problems already met, their signs and their fixes |
+
+## The way of working
+
+| Page | What it explains |
+| ---- | ---------------- |
+| [workflow/issues-branches-prs.md](workflow/issues-branches-prs.md) | one issue → one branch → one pull request, and the branches of the members |
+| [workflow/versioning-and-releases.md](workflow/versioning-and-releases.md) | where the version lives, what moves it, and how a release is made |
+| [workflow/devlog.md](workflow/devlog.md) | how plans, questions and the owner's decisions are kept |
+
+## Knowledge
+
+- [glossary/](glossary/README.md) — the project's own words (zone, kill-switch, member,
+  scrapnote, station...), one page each.
+
+## Kept elsewhere in docs/
+
+| Directory | What it holds |
+| --------- | ------------- |
+| [devlog/](devlog/README.md) | the plan and the talk: VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes |
+| [changelog/](changelog/) | the owner's words per phase, word for word, with each decision |
+| [.agents/](.agents/NOTES.md) | what agents found and what they did not verify (written by agents, read by people) |
