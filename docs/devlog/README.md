@@ -6,14 +6,14 @@ in the BOS core.
 
 | File | What it holds | Who writes it |
 | ---- | ------------- | ------------- |
+| `VISION.md` | why: the trio BOS-Setternet-Skriptonus, the lore, the principles | agents, from the owner's words |
 | `ROADMAP.md` | milestones: 1 = the gist's dev lab (MVP), later = the older drafts | agents, from the owner's words |
 | `TODO.md` | the checklist: `## Phase <n>: <title>`, then `- [ ]` / `- [x]` items | agents tick items in the commit that finishes them |
 | `BRAINSTORM.md` | open questions `## Q<n>. <title>`, each with a *Lean:* | agents ask, the owner decides |
 | `ORDERS.md` | the owner's decisions, below its `---` | **owner**; agents empty it |
 | `INQUIRIES.md` | the owner's requests in their own words, below its `---` | **owner**; agents empty it |
 | `STATE.md` | where the project stands; `task devlog:state`, not kept in git | the BOS core |
-| `scrapnote-<UNIXUSAT>.md` | notes of a working round, not sorted yet (`task devlog:scrapnote`) | anyone |
-| `rawdraft-*.md`, `drafting-picture-*.md`, `old-wiki-index.md`, `ringularity.md` | the owner's drafts of the idea | **owner** |
+| `scrapnote-<UNIXUSAT>.<name>.md` | notes and drafts not sorted yet; UNIXUSAT is the note's birth in Unix milliseconds (`task devlog:scrapnote`) | anyone; the owner's are never rewritten |
 
 ## How a batch moves
 
