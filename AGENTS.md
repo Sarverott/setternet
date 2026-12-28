@@ -78,6 +78,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task lab:ssh -- gateway\|client [cmd]` / `task lab:down` | into a lab machine / the lab removed (images and secrets stay) |
 | `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
 | `uv run seiaic-techlab ssh trust\|run\|forget <machine>` | a command on a lab machine over SSH, its host key pinned (`secrets/known_hosts`) |
+| `uv run seiaic-techlab api serve` | the lab API on 127.0.0.1:8750, read-only, token in `secrets/api.token` (`docs/api/openapi.json`) |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
 | `task check` | branch name, anatomy, versions, the security scan, tests (the pre-commit hook) |
 | `task scan` / `task secrets:scan` | bandit on the Python code / trufflehog over the git history |

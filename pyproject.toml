@@ -13,6 +13,7 @@ dependencies = []
 # and CI install them all (uv sync --all-extras)
 [project.optional-dependencies]
 ssh = ["paramiko>=4.0"]
+api = ["fastapi>=0.120", "uvicorn>=0.38"]
 
 [project.urls]
 Homepage = "https://github.com/Sarverott/setternet"
@@ -39,6 +40,8 @@ module-name = "seiaic_techlab"
 dev = [
     "bandit>=1.9.4",
     "commitizen>=4.21.2",
+    "httpx>=0.29.0",
+    "httpx2>=2.18.4",
     "pytest>=9.2.0",
 ]
 
