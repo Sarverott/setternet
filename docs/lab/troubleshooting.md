@@ -54,7 +54,7 @@ changes.
 
 | Look at | How |
 | ------- | --- |
-| a machine's console, its boot | `nc 127.0.0.1 4501` (gateway), `4502` (client) — press Enter for a shell |
+| a machine's console, its boot | `task lab:console -- gateway` (or `client`): by `LAB_CONSOLE_MODE`, `virsh console` (ssh) or 127.0.0.1:4501/4502 with root's password from `secrets/console-root.password` (password); leave with Ctrl-] |
 | the tunnel | `task lab:ssh -- gateway wg show` |
 | the firewall | `task lab:ssh -- gateway uci show firewall` |
 | the machines | `virsh -c qemu:///system list --all` |

@@ -188,3 +188,16 @@ The draft `docs/readme.md` (Sett), removed by that order, word for word:
 (index), `docs/GETTING_STARTED.md`, `docs/INSTALLATION.md`, chapters `docs/lab/` and
 `docs/workflow/`, `docs/glossary/` (#18). Then `dev/Cleo` lands in `development` and the
 first release goes.
+
+## 2026-12-28, the seventh order
+
+> alright, bring it back -_- sorry but in ASAP mode i want at least 32 char (letters big and small, numbers and others chars that can be saw at standard querty keyboard) password generating that you store in that `secrets` dir or `.env.example` that carries things like that with default procedure when this root serial console has no password then if `.env` yet not exists it creates one with same complexity pass... OR... wait, this can has no password if we tunnel it behind SSH - this makes us secured by asymetrical key pair files! well, if ideas can be selectable mode option configured by for example... `.env` as config (if that file not exist it uses example one with it's modes values) and as for logic of things like that i want you to write it in... python for now, later we will use many languages here, but currently we need to rename `src/setternet` into `src/seiaic-techlab` where we will define python control, inspect, managing, adjusting, creation, destruction and controll over our lab. in `src/setternet` i want to place only core codes in C and rust (yes, they will be mixed) and as for build of that core we will be need some cmake stuff and cargo stuff in repo's root dir. go on ^^ i'm curious how you will find that area you receive. hope that it is pleasent and coasy
+
+**Decision:** `LAB_CONSOLE_MODE` in `.env` (defaults in `.env.example`, used when `.env`
+is missing; `.env` is made from it by `task lab:up`): **ssh** by default (no TCP port,
+the console is a pty only libvirt opens, so remotely only `qemu+ssh://` with a key pair)
+or **password** (127.0.0.1, root's password of 32+ printable keyboard characters in
+`secrets/console-root.password`; not in `.env.example`, which is committed; only its
+hash goes into the image) (#33). The Python control is `src/seiaic-techlab/` with the
+package `seiaic_techlab` inside (a hyphen cannot be imported) (#32); `src/setternet/`
+holds the C and Rust core, built by `CMakeLists.txt` and `Cargo.toml` in the root (#34).
