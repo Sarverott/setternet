@@ -16,6 +16,7 @@
   seiaic-techlab containers ps|run|stop|rm [--on <machine>]   containers through Podman, checked
   seiaic-techlab ai models | ai chat [--model M] <prompt...>   an OpenAI-compatible endpoint (Ollama, LiteLLM)
   seiaic-techlab mcp serve              the lab's tools for AI agents over MCP (stdio; read-only by default)
+  seiaic-techlab android info|shell <host[:port]> [-- argv...]   Android over ADB/TCP (private addresses only)
 """
 
 from __future__ import annotations
@@ -105,6 +106,14 @@ def run(argv: list[str] | None = None) -> int:
     mcp = groups.add_parser("mcp", help="the lab's tools for AI agents (MCP over stdio; the mcp extra)")
     mcp.add_subparsers(dest="command", required=True).add_parser("serve")
 
+    android = groups.add_parser("android", help="Android devices over ADB/TCP (adb-shell; the android extra)")
+    android_cmd = android.add_subparsers(dest="command", required=True)
+    android_cmd.add_parser("info").add_argument("device", help="host[:port], loopback or private")
+    android_sh = android_cmd.add_parser("shell")
+    android_sh.add_argument("device")
+    android_sh.add_argument("cmd", nargs="+", help="the command, after --")
+    android_cmd.add_parser("key")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -127,6 +136,18 @@ def run(argv: list[str] | None = None) -> int:
         return _api(root, args)
     if args.group == "containers":
         return _containers(root, args)
+    if args.group == "android":
+        from . import android as bridge
+
+        if args.command == "key":
+            path, made = bridge.ensure_key(root)
+            print(f"{'made' if made else 'kept'} {path.relative_to(root)}; the device asks once to allow it")
+        elif args.command == "info":
+            for prop, value in bridge.info(root, args.device).items():
+                print(f"{prop}: {value}")
+        else:
+            print(bridge.shell(root, args.device, args.cmd))
+        return 0
     if args.group == "mcp":
         from . import mcp_server
 
