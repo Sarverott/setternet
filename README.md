@@ -19,14 +19,15 @@ WireGuard tunnel, to your company's VPN for example, and when the tunnel drops, 
 has no network at all. That rule is the **kill-switch**, and it is enforced by the shape
 of the network, not by discipline.
 
-```
-            host (Debian / Ubuntu LTS)
-              │ virbr-wan  192.168.150.0/24 (NAT to the host's uplink)
-              ▼
-        lab-gateway (OpenWrt) ── wg0 ──► upstream (WireGuard)
-              │ virbr-lab  10.88.0.0/24 (isolated: no way out but the gateway)
-              ▼
-        the lab's machines (today: lab-client, a stand-in; later the dev and services VMs)
+```mermaid
+flowchart TB
+    host["host: Debian or Ubuntu LTS"]
+    gateway["lab-gateway: OpenWrt"]
+    upstream["upstream: WireGuard"]
+    lab["the lab's machines<br/>today lab-client, a stand-in; later the dev and services VMs"]
+    host ---|"virbr-wan 192.168.150.0/24<br/>NAT to the host's uplink"| gateway
+    gateway ===|"wg0: the only way out"| upstream
+    gateway ---|"virbr-lab 10.88.0.0/24<br/>isolated: no way out but the gateway"| lab
 ```
 
 Everything is code: [OpenTofu](https://opentofu.org) declares the networks and VMs on

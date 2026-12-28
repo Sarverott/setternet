@@ -2,12 +2,14 @@
 
 Every change travels the same road, so anyone can see where any piece of work is.
 
-```
-issue (feature | bug | request | inquiry)
-  → dev-<MEMBER>/<category>/<short-title>    a branch per issue, a commit per change
-  → dev/<MEMBER>                             a pull request per issue
-  → development                              the member's branch lands
-  → revision → testing → releasing → master  the BOS craft loop
+```mermaid
+flowchart LR
+    issue["issue<br/>feature, bug, request or inquiry"]
+    branch["dev-&lt;MEMBER&gt;/&lt;category&gt;/&lt;short-title&gt;<br/>a commit per change"]
+    member["dev/&lt;MEMBER&gt;<br/>a pull request per issue"]
+    dev["development<br/>the member's branch lands"]
+    loop["revision, testing, releasing, master<br/>the BOS craft loop"]
+    issue --> branch --> member --> dev --> loop
 ```
 
 ## Step by step

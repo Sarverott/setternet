@@ -13,20 +13,18 @@ lab as code: **KVM/QEMU + libvirt**, VMs and networks declared with
 **OpenTofu** (`dmacvicar/libvirt`) and **cloud-init**, runtime operations in
 **Taskfile + uv Python scripts**.
 
-```
-                 [ Ubuntu / Debian LTS host ]  Blender (GPU), host-access user
-                    │ NAT / WAN              │ virbr-mgmt 10.99.0.0/24 (host <-> dev VM only)
-                    ▼                        │
-        VM 1: OpenWrt gateway (256 MB)       │
-          wg0 -> corporate WireGuard         │
-          dnsmasq *.lab.internal             │
-                    │ virbr-lab 10.88.0.0/24 (behind the gateway's kill-switch)
-          ┌─────────┴──────────┐             │
-          ▼                    ▼             ▼
-  VM 3: Debian + Podman    VM 2: Parrot OS dev VM
-   Traefik, Gitea+runner,    eth0 lab (default route via OpenWrt)
-   LiteLLM, Wiki.js,         eth1 mgmt (no gateway; host actions only when the host allows)
-   Excalidraw, Planka        VSCodium, OpenCode, gh; headless SSH or noVNC/xterm GUI
+```mermaid
+flowchart TB
+    host["Ubuntu or Debian LTS host<br/>Blender on the GPU, the host-access user"]
+    gw["VM 1: OpenWrt gateway, 256 MB<br/>wg0 to the corporate WireGuard<br/>dnsmasq *.lab.internal"]
+    corp["corporate WireGuard"]
+    svc["VM 3: Debian + Podman<br/>Traefik, Gitea + runner, LiteLLM,<br/>Wiki.js, Excalidraw, Planka"]
+    dev["VM 2: Parrot OS dev VM<br/>VSCodium, OpenCode, gh<br/>headless SSH or noVNC and xterm"]
+    host ---|"NAT, WAN"| gw
+    gw ===|"wg0"| corp
+    gw ---|"virbr-lab 10.88.0.0/24<br/>behind the kill-switch"| svc
+    gw ---|"virbr-lab: eth0, default route via OpenWrt"| dev
+    host -.-|"virbr-mgmt 10.99.0.0/24<br/>eth1, no gateway; host actions only when the host allows"| dev
 ```
 
 [VISION.md](VISION.md) says why; this file says in which order.
@@ -35,7 +33,7 @@ lab as code: **KVM/QEMU + libvirt**, VMs and networks declared with
 | ----- | ---- | --------- |
 | 1 ✓ | **The armored pipe**: libvirt networks + OpenWrt VM with WireGuard and dnsmasq | a guest behind OpenWrt reaches a corporate IP through WireGuard, and loses the network when the tunnel drops |
 | 2 | **Services VM**: Debian minimal + Podman + Traefik, then LiteLLM and Gitea | `ai.lab.internal` answers through the corporate AI, `git.lab.internal` accepts pushes |
-| 3 | **Daily cockpit**: Parrot OS (VSCodium, gh, OpenCode → LiteLLM), dual-NIC, both modes (SSH at desk, noVNC from a 4 GB Chromebook); Wiki.js, Excalidraw, Planka, Logseq | a whole coding and documenting day inside the isolated network |
+| 3 | **Daily cockpit**: Parrot OS (VSCodium, gh, OpenCode through LiteLLM), dual-NIC, both modes (SSH at desk, noVNC from a 4 GB Chromebook); Wiki.js, Excalidraw, Planka, Logseq | a whole coding and documenting day inside the isolated network |
 | 4 | **Everything as code**: phases 1-3 rebuilt by `task lab:up` from zero; test guests (ChromiumOS, Windows) on demand | a fresh host gets the whole lab from one clone |
 
 Decided in the conversation: libvirt + OpenTofu instead of VirtualBox;
@@ -52,5 +50,5 @@ gateway, the list of protocols), `scrapnote-1792106913175.old-wiki-index.md`
 (federation of organizations: Matrix, NATS, Cosmos SDK, identity standards),
 `scrapnote-1792190085606.drafting-picture-in-go.md` (Go, Cosmos SDK + Ignite,
 gh/docker/kubernetes/ollama extensions), and the glossary's three scales
-(host → zone → federation). Where the trio BOS-Setternet-Skriptonus is going:
+(host, zone, federation). Where the trio BOS-Setternet-Skriptonus is going:
 [VISION.md](VISION.md).

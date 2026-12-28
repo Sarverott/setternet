@@ -25,11 +25,14 @@ the commands first), `task setup:check` says what is there.
 
 ## The way of a change
 
-```
-issue (feature | bug | request | inquiry)
-  → dev-<MEMBER>/<category>/<short-title>    a branch per issue, a commit per change
-  → dev/<MEMBER>                             a pull request per issue
-  → development                              then the BOS loop: revision → testing → releasing → master
+```mermaid
+flowchart LR
+    issue["issue<br/>feature, bug, request or inquiry"]
+    branch["dev-&lt;MEMBER&gt;/&lt;category&gt;/&lt;short-title&gt;<br/>a commit per change"]
+    member["dev/&lt;MEMBER&gt;<br/>a pull request per issue"]
+    dev["development<br/>the member's branch lands"]
+    loop["revision, testing, releasing, master<br/>the BOS craft loop"]
+    issue --> branch --> member --> dev --> loop
 ```
 
 1. **An issue first**, with exactly one label: `feature`, `bug`, `request` or
