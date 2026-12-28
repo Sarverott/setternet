@@ -1,0 +1,97 @@
+# setternet — guide for agents
+
+The setternet is the network of BOS hosts of one owner, and of zones of
+organizations that trust each other (`bos-skillset/docs/glossary/setternet.md`).
+This repository is where it gets built: a BOS project that extends what a
+BOS code crafting station can do. **Milestone 1 (the MVP)** is the armored dev
+lab of the gist linked from `README.md`: one Debian/Ubuntu LTS host, KVM/libvirt
++ OpenTofu, an OpenWrt + WireGuard gateway, a Podman + Traefik services VM and
+a Parrot OS dev VM (`docs/devlog/ROADMAP.md`). The older drafts in
+`docs/devlog/` are plans for later milestones. Python with uv, procedures in
+Task, licence MIT.
+
+The workshop-level rules in `~/__WORKSHOP/AGENTS.md` still apply. Who you work
+with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/agents/`.
+
+## Rules
+
+1. **Who may commit.** Only members listed in `.github/AUTHORS`. An agent not
+   listed there leaves its edits uncommitted in the working tree and says what
+   it changed and why; a member commits them or confirms the agent by writing
+   it into `AUTHORS`. A confirmed AI signs every commit with its name and the
+   model it runs on, e.g. `Co-Authored-By: Cleo (Claude Opus 5.5) <noreply@anthropic.com>`.
+2. **Issue → branch → pull request** (`.github/CONTRIBUTING.md`, `tools/devflow.py`).
+   Every feature, bug, request or inquiry is an issue with that one label. Its
+   work goes on `dev-<MEMBER>/<category>/<short-title>` (made from
+   `dev/<MEMBER>` by `task issue:start -- <n>`), one conventional commit per
+   change (`type(scope): subject`, checked by commitizen), and one pull request
+   into `dev/<MEMBER>` (`task issue:pr`). `dev/<MEMBER>` lands in `development`,
+   then the BOS loop (`.github/bos.json`, `task flow`). Never on `master`,
+   never `--no-verify`. Opening issues and pull requests, `master`, tags,
+   releases and repository settings are asked for first.
+3. **Tasks arrive as `NOTE:` / `TODO:` lines** (in READMEs, drafts and Taskfiles
+   too). Build what is concrete, keep the note in place, add `ANSWER:` below it,
+   and report the notes you left with the question that blocks them.
+4. **Drafts in `docs/devlog/` are the owner's.** `rawdraft-*.md`,
+   `drafting-picture-*.md`, `old-wiki-index.md` and `ringularity.md` are read,
+   quoted and linked, never rewritten. Plans made from them go to `TODO.md`.
+5. **Small scale first.** The drafts list dozens of protocols (WireGuard,
+   Matrix, NATS, Cosmos SDK, IPFS...). Nothing is added to the stack before a
+   question about it is answered in `docs/devlog/ORDERS.md`.
+6. **Work for another repository** (bos-skillset, skriptonus, rs-tech-infra,
+   apokaliptium) goes to `~/__WORKSHOP/forge/NOTES-for-repositories.md`,
+   never into that repository itself.
+7. **One version, one bumper.** `pyproject.toml`, `uv.lock`, `package.json`
+   and `src/setternet/__init__.py` hold the same version (`task version`);
+   only `task bump` (commitizen) changes it.
+
+## Questions and plans
+
+| It is | It goes to |
+| ----- | ---------- |
+| the owner's words | `docs/devlog/INQUIRIES.md` / `ORDERS.md` (or the chat) |
+| a plan | `docs/devlog/ROADMAP.md` (milestones), `TODO.md` (`## Phase <n>: <title>`, `- [ ]` items) |
+| the owner's words, once acted on | `docs/changelog/phase-<n>.md`, word for word, with each **Decision:** |
+| a question for the owner | `docs/devlog/BRAINSTORM.md` as `## Q<n>. <title>` with a *Lean:* |
+| an agent's findings, what was not verified | `docs/.agents/NOTES.md` |
+
+`docs/devlog/README.md` says how a batch moves.
+
+## Commands
+
+| Command | What it does |
+| ------- | ------------ |
+| `task` | every task of the project |
+| `task setup MEMBER=<name>` | `uv sync`, `npm ci` (git hooks), who you are |
+| `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
+| `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
+| `task status` | the workshop as BOS sees it, findings about this project included |
+| `task anatomy` | which parts of the standard anatomy this project lacks |
+| `task flow` | the craft loop of `.github/bos.json` |
+| `task devlog:state` | where the project stands (phases, questions, orders) |
+| `task authors` | `.github/AUTHORS` from the commits (asks before writing) |
+| `task bos -- <model> <tool>` | any command of the BOS core |
+
+The `bos` command is taken from npm (`blacksmith-organization-system@latest`;
+1.15 or newer understands the `dev-<MEMBER>/*` feeders)
+unless `BOS` names another, e.g. `BOS="node <core>/src/cli.ts" task flow`.
+
+## Layout
+
+```
+README.md          what it is; the owner's TODO notes
+AGENTS.md          this guide (CLAUDE.md imports it)
+Taskfile.yml       procedures; docs/devlog/Taskfile.yml as devlog:
+pyproject.toml     the Python project (uv), commitizen's settings; uv.lock
+package.json       the version's twin, husky for the git hooks (.husky/)
+compose.yml        empty: services come with milestone 1, phase 2
+src/setternet/     the Python package
+tests/             pytest
+tools/devflow.py   issue → branch → pull request, branch and version checks
+data/              empty, kept from the old layout
+docs/devlog/       the owner's drafts, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES
+docs/changelog/    the owner's words per phase, append-only
+docs/.agents/      agents' own notes; the owner reads, agents write
+.github/           bos.json (loop + feeders), AUTHORS, issue templates, community files
+```
