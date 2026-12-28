@@ -62,6 +62,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | the owner's words, once acted on | `docs/changelog/phase-<n>.md`, word for word, with each **Decision:** |
 | a question for the owner | `docs/devlog/BRAINSTORM.md` as `## Q<n>. <title>` with a *Lean:* |
 | an agent's findings, what was not verified | `docs/.agents/NOTES.md` |
+| a problem met and solved, or one an agent cannot solve | `docs/almanac/`: its case in `cataclistics/`, a line in its topic in `solutions/` |
 
 `docs/devlog/README.md` says how a batch moves.
 
