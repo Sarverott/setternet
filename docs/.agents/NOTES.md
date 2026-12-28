@@ -31,3 +31,17 @@ Agents write here; the owner reads. Findings, and what was not verified.
   choices). To be corrected if it means something else.
 - Not verified: `task issue:new` / `issue:start` / `issue:pr` and
   `task github:labels` against GitHub (they write there; the owner starts them).
+
+## 2026-12-28 — Cleo, scrapnotes, VISION, Q6
+
+- The drafts' names come from their birth time (`stat %w`, nanoseconds cut to
+  milliseconds), e.g. `rawdraft-1.md` born 2026-10-15 22:47:59.726 +0200 →
+  `scrapnote-1792097279726.rawdraft-1.md`. Its own header says "22:48", so
+  the birth time is the real one, not a checkout's. `git mv` keeps the inode.
+- The BOS core (1.15.9) does not know `versioning.numbers`; only setternet's
+  commitizen provider and `task version` read it. When the core learns it, the
+  provider can call `bos` instead. A note for the core could go to
+  `NOTES-for-repositories.md` once the field's shape is settled.
+- `cz bump` through the `bos` provider was tried on a throwaway copy: one
+  `feat:` commit → `"numbers":[0, 2, 0]` in bos.json (only the array is
+  rewritten), and 0.2.0 in the four other places, tag `v0.2.0`.
