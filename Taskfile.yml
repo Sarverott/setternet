@@ -31,9 +31,9 @@ tasks:
     silent: true
 
   init:
-    desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci → husky); MEMBER=<name> also sets who you are'
+    desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci, which sets up husky); MEMBER=<name> also sets who you are'
     cmds:
-      - uv sync
+      - uv sync --all-extras
       - npm ci --no-audit --no-fund
       - '{{if .MEMBER}}git config bos.member {{.MEMBER}}{{end}}'
 

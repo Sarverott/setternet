@@ -8,6 +8,8 @@
   seiaic-techlab console first-boot     the uci-defaults lines of the console (build.sh uses them)
   seiaic-techlab console password       secrets/console-root.password made when missing (--show prints it)
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
+  seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
+  seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
 """
 
 from __future__ import annotations
@@ -52,6 +54,15 @@ def run(argv: list[str] | None = None) -> int:
     con_go = con_cmd.add_parser("connect")
     con_go.add_argument("guest", choices=sorted(console.GUESTS))
 
+    ssh = groups.add_parser("ssh", help="commands on the lab's machines (paramiko, the ssh extra)")
+    ssh_cmd = ssh.add_subparsers(dest="command", required=True)
+    ssh_run = ssh_cmd.add_parser("run")
+    ssh_run.add_argument("machine")
+    ssh_run.add_argument("--timeout", type=float, default=30.0)
+    ssh_run.add_argument("args", nargs=argparse.REMAINDER, help="-- then the command and its arguments")
+    for name in ("trust", "forget", "fingerprint"):
+        ssh_cmd.add_parser(name).add_argument("machine")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -67,6 +78,9 @@ def run(argv: list[str] | None = None) -> int:
             for key, (value, where) in sorted(config.load(root).items()):
                 print(f"{key}={value}    # {where}")
         return 0
+
+    if args.group == "ssh":
+        return _ssh(root, args)
 
     mode = _mode(root)
     if args.command == "mode":
@@ -93,6 +107,29 @@ def run(argv: list[str] | None = None) -> int:
         else:
             print("leave with Ctrl-]", file=sys.stderr)
         os.execvp(command[0], command)
+    return 0
+
+
+def _ssh(root: Path, args: argparse.Namespace) -> int:
+    from . import remote
+
+    if args.command == "run":
+        command = args.args[1:] if args.args[:1] == ["--"] else args.args
+        result = remote.run(root, args.machine, command, timeout=args.timeout)
+        sys.stdout.buffer.write(result.stdout)
+        sys.stderr.buffer.write(result.stderr)
+        if result.truncated:
+            print(f"seiaic-techlab: output cut at {remote.DEFAULT_CAP} bytes", file=sys.stderr)
+            return 3
+        return result.exit_status
+    if args.command == "trust":
+        fp, new = remote.trust(root, args.machine)
+        print(f"{'pinned' if new else 'already pinned'} {args.machine}: {fp}")
+    elif args.command == "forget":
+        print(f"{'forgot' if remote.forget(root, args.machine) else 'nothing pinned for'} {args.machine}")
+    else:
+        for line in remote.pinned(root, args.machine) or ["nothing pinned"]:
+            print(f"{args.machine}: {line}")
     return 0
 
 

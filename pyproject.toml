@@ -9,6 +9,11 @@ authors = [{ name = "Sett Sarverott", email = "sett@sarverott.com" }]
 requires-python = ">=3.14"
 dependencies = []
 
+# the heavy parts of seiaic-techlab, one extra each (imported only where used); `task init`
+# and CI install them all (uv sync --all-extras)
+[project.optional-dependencies]
+ssh = ["paramiko>=4.0"]
+
 [project.urls]
 Homepage = "https://github.com/Sarverott/setternet"
 Issues = "https://github.com/Sarverott/setternet/issues"
