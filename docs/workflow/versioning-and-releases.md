@@ -2,7 +2,7 @@
 
 ## Where the version lives
 
-`.github/bos.json` → `versioning.numbers`, e.g. `[0, 1, 0]`, is the source (decision Q6).
+`versioning.numbers` in `.github/bos.json`, e.g. `[0, 1, 0]`, is the source (decision Q6).
 The same version is written in `pyproject.toml`, `uv.lock`, `package.json`,
 `src/seiaic-techlab/seiaic_techlab/__init__.py` and `Cargo.toml`; `CMakeLists.txt` reads
 bos.json itself. `task version` shows them all and fails when they differ;
@@ -12,9 +12,9 @@ bos.json itself. `task version` shows them all and fails when they differ;
 
 | Event | Number | On |
 | ----- | ------ | -- |
-| a pull request merged into `development` | patch `0.1.0 → 0.1.1` | `development` |
-| a pull request merged into `master` | minor `0.1.x → 0.2.0` | `master`, then `master` is merged back into `development` |
-| a GitHub milestone closed | major `0.x → 1.0.0` | `development` |
+| a pull request merged into `development` | patch, `0.1.0` to `0.1.1` | `development` |
+| a pull request merged into `master` | minor, `0.1.x` to `0.2.0` | `master`, then `master` is merged back into `development` |
+| a GitHub milestone closed | major, `0.x` to `1.0.0` | `development` |
 
 Nobody bumps by hand on a member's branch. `.github/workflows/bump.yml` does it with
 commitizen (provider `bos`, `src/seiaic-techlab/seiaic_techlab/_cz.py`): the numbers in bos.json first, then

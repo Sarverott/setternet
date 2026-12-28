@@ -22,7 +22,7 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    it changed and why; a member commits them or confirms the agent by writing
    it into `AUTHORS`. A confirmed AI signs every commit with its name and the
    model it runs on, e.g. `Co-Authored-By: Cleo (Claude Opus 5.5) <noreply@anthropic.com>`.
-2. **Issue → branch → pull request** (`.github/CONTRIBUTING.md`, `scripts/devtools/flow.py`).
+2. **Issue, branch, pull request** (`.github/CONTRIBUTING.md`, `scripts/devtools/flow.py`).
    Every feature, bug, request or inquiry is an issue with that one label. Its
    work goes on `dev-<MEMBER>/<category>/<short-title>` (made from
    `dev/<MEMBER>` by `task issue:start -- <n>`), one conventional commit per
@@ -110,7 +110,7 @@ scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
   procedures/      common protocols and tasks (Python)
   builders/        one folder per image, binary, container or VM to build
     openwrt/       build.sh + gateway/, client/ first boots: OpenWrt images via Image Builder (Docker)
-  devtools/        flow.py: issue → branch → pull request, branch and version checks
+  devtools/        flow.py: the way from issue to branch to pull request; branch and version checks
 services/          the lab as code: main.tf (OpenTofu root), Taskfile.yml (lab:), compose.yml
   network/         phase 1: pool, virbr-wan/-lab/-mgmt, lab-gateway, lab-client (main.tf);
                    the test peer (compose.yml), net-check.sh, lab-ssh.sh

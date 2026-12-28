@@ -14,7 +14,7 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [x] the owner's drafts renamed `scrapnote-<UNIXUSAT>.<name>.md`; VISION.md
 - [x] answers Q2-Q6 moved into the changelog
 - [x] conventional commits checked by commitizen (husky `commit-msg`), `task check` before every commit
-- [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `scripts/devtools/flow.py`, feeders in `bos.json`, issue templates, `task github:labels`
+- [x] the way of an issue, from `dev-<MEMBER>/<category>/<title>` through `dev/<MEMBER>` into `development`: `scripts/devtools/flow.py`, feeders in `bos.json`, issue templates, `task github:labels`
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
 - [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
 - [x] CI: `task check` and `cz check` on pull requests (`.github/workflows/checks.yml`, #8)
@@ -34,7 +34,7 @@ The README's TODO: "reshaping this project to be proper BOS project".
 ## Phase 3: the drafts in lowercase readme.md
 
 Each lowercase `readme.md` is the draft of a feature (INQUIRIES, 2026-12-28):
-issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`.
+an issue, its branch `dev-<MEMBER>/<category>/<title>`, then `dev/<MEMBER>`, then `development`.
 
 - [x] `scripts/setup/`: install libvirt and OpenTofu, `task setup`, `task setup:check` (#17)
 - [x] `docs/readme.md`: manuals, every concept a collection of steps (#18): `docs/README.md`, GETTING_STARTED, INSTALLATION, `lab/`, `workflow/`, `glossary/`
