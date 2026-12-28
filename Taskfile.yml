@@ -80,11 +80,11 @@ tasks:
   # --- versions ---------------------------------------------------------------------
 
   version:
-    desc: the version of every file that holds one (pyproject.toml, uv.lock, package.json, __init__.py)
+    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py)
     cmds: ['{{.DEVFLOW}} check-versions']
 
   bump:
-    desc: 'the next version from the commits since the last tag (commitizen): every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
+    desc: 'the next version from the commits since the last tag (commitizen): bos.json numbers, then every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
     cmds:
       - uv run --frozen cz bump {{.CLI_ARGS}}
       - '{{.DEVFLOW}} check-versions'
