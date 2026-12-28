@@ -33,6 +33,7 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | [code/blue-team.md](code/blue-team.md) | how the code defends itself: the shared checks, the red team's samples, the scans |
 | [code/remote-commands.md](code/remote-commands.md) | `seiaic-techlab ssh`: commands on the lab's machines with pinned host keys |
 | [code/lab-api.md](code/lab-api.md) | the lab API: endpoints, token, its defences; [api/openapi.json](api/openapi.json) |
+| [code/containers.md](code/containers.md) | `seiaic-techlab containers`: Podman with checked names, images, ports, mounts, and no way to own the host |
 | [code/layout.md](code/layout.md) | seiaic-techlab (the Python control of the lab) and the core in C and Rust: where, how to build and test |
 
 ## The way of working
