@@ -10,6 +10,9 @@ vars:
   DEVFLOW: uv run --frozen python scripts/devtools/flow.py
 
 includes:
+  setup:
+    taskfile: ./scripts/setup/Taskfile.yml
+    dir: ./scripts/setup
   devlog:
     taskfile: ./docs/devlog/Taskfile.yml
     dir: ./docs/devlog
@@ -20,7 +23,7 @@ tasks:
     cmds: [task --list]
     silent: true
 
-  setup:
+  init:
     desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci → husky); MEMBER=<name> also sets who you are'
     cmds:
       - uv sync
