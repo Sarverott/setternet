@@ -122,3 +122,11 @@ repository environment, project management and dev rulebook; the trio's future i
 **Decision:** `.github/bos.json` `versioning.numbers` is the source of truth; package.json
 and pyproject.toml carry the same semver on equal terms. Done by commitizen's `bos`
 provider (`src/setternet/_cz.py`). Which branch `task bump` runs on is still open (Q7).
+
+## 2026-12-28, why milestone 1 is a dev lab
+
+> sure, rename it, i made it in a hurry to give you free insight into current concept of it. "my dev lab" was intentional, most of LLMs recognizes namespace of what i does and i am not proud how messy was previous approaches to attempts related with implementations of Setternet... chaos! so i redefines idea by blank "what is needed" and "shortest approachable and usefull stack research" - that what came from this chatting with underestimatet entity begind "google seach ai mode" brings me fresh and clear MVP/PoW project architecture for initial milestone.
+
+## 2026-12-28, the fourth order
+
+> look around now, i renamed some files, so please update them - thank you in advance! try to work on your own and feel free to open issues, close issues, play with PRs and branches as we discussed it already and if you want to rebel against my excentric prompting - just tell me "leave me alone u freak" or "don't talk to me, i have bbad day" ;)
