@@ -1,0 +1,30 @@
+# machine settings and secrets
+.env
+.env.*
+!.env.example
+secrets/*
+!secrets/README.md
+
+# made by `task devlog:state`, not kept in git
+docs/devlog/STATE.md
+
+# tooling
+node_modules/
+.task/
+dist/
+build/
+*.log
+
+# editors and systems
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# python (uv)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
