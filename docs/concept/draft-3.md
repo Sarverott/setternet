@@ -81,12 +81,15 @@ flowchart LR
     cli -->|"SSH through virbr-mgmt"| dev
 ```
 
-| Part of seiaic-techlab | Library | What it does |
-| ---------------------- | ------- | ------------ |
-| `ssh` | paramiko | commands on the lab's machines: keys only, host keys checked, no shell strings |
-| `api` | FastAPI (OpenAPI) | the lab's state and actions over HTTP, on the loopback, with a token |
-| `containers` | the `podman` command | the services VM's containers, by name and image checked first |
-| `ai` | httpx | an OpenAI-compatible endpoint (LiteLLM, Ollama), only to allowed hosts |
-| `mcp` | MCP Python SDK | the lab's tools for AI agents, read-only unless allowed |
-| `browser` | Puppeteer (Node) | a headless Chromium for the lab's own web pages |
-| `android` | adb-shell (pure Python) | Android devices and emulators over ADB, with the lab's own key |
+| Part of seiaic-techlab | Library | What it does | State |
+| ---------------------- | ------- | ------------ | ----- |
+| `ssh` | paramiko | commands on the lab's machines: keys only, host keys pinned, no shell strings | built, tried on the lab |
+| `api` | FastAPI (OpenAPI) | the lab's state over HTTP, read-only, on the loopback, with a token | built, tried on the lab |
+| `containers` | the `podman` command | containers by a closed spec, hardened, every part checked | built, tried with Docker |
+| `ai` | httpx | an OpenAI-compatible endpoint (LiteLLM, Ollama), only to allowed hosts | built, tried against Ollama without a model |
+| `mcp` | MCP Python SDK | the lab's tools for AI agents, read-only unless allowed | built, tried over stdio |
+| `browser` | Puppeteer (Node) | a headless Chromium for the lab's own web pages | built, tried with Chromium |
+| `android` | adb-shell (pure Python) | Android devices and emulators over ADB, with the lab's own key | built, tested with fakes only |
+
+Actions over the API (start, stop, run), LiteLLM and Podman on the services VM, and the
+dev VM come with phase 2 and 3.
