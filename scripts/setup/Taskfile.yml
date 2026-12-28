@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# The host of the lab: what milestone 1 needs installed. Included by the root Taskfile
+# as `setup:` (runs in this directory). The installs change the host through sudo;
+# DRY_RUN=1 only prints what they would do, e.g. task setup DRY_RUN=1
+
+version: '3'
+
+env:
+  SETUP_DRY_RUN: '{{.DRY_RUN | default "0"}}'
+
+tasks:
+  default:
+    desc: 'install what the lab needs on this host - OpenTofu, libvirt with QEMU/KVM (sudo; DRY_RUN=1 only prints)'
+    cmds:
+      - task: install:opentofu
+      - task: install:libvirt
+
+  check:
+    desc: what the lab needs on this host, and whether it is there (changes nothing)
+    cmds:
+      # both are always shown; it fails when either misses something
+      - |
+        status=0
+        ./install-opentofu.sh --check || status=1
+        ./install-libvirt.sh --check || status=1
+        exit $status
+
+  install:opentofu:
+    internal: true
+    interactive: true
+    cmds: [./install-opentofu.sh]
+
+  install:libvirt:
+    internal: true
+    interactive: true
+    cmds: [./install-libvirt.sh]
