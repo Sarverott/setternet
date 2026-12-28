@@ -28,6 +28,10 @@ the GitHub release of its tag, with its section of `CHANGELOG.md` as notes. Patc
 versions are pre-releases; minor and major ones are full releases. A person pushing to
 `releasing` starts the same workflow.
 
+While `.github/RELEASE_NOTICE.md` exists, every release starts with it: today the
+warning that the project is an early, unsecured prototype. Its `@TAG@` becomes the
+release's tag, so its links show that release's files. Deleting the file ends it.
+
 When `master` moved while `development` got patches, merging `master` back may conflict
 on the version lines; the workflow then opens a pull request for a person, who keeps the
 higher numbers.
