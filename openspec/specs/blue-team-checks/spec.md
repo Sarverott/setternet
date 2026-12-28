@@ -1,8 +1,9 @@
-# blue-team-checks Specification
+# Blue team checks
 
 ## Purpose
 
-TBD - created by archiving change add-blue-team-checks. Update Purpose after archive.
+Every input from outside seiaic-techlab passes a shared check before use, the checks are proven
+by red-team samples, and the code is scanned on every commit.
 
 ## Requirements
 
