@@ -13,6 +13,7 @@ in the BOS core.
 | `ORDERS.md` | the owner's decisions, below its `---` | **owner**; agents empty it |
 | `INQUIRIES.md` | the owner's requests in their own words, below its `---` | **owner**; agents empty it |
 | `STATE.md` | where the project stands; `task devlog:state`, not kept in git | the BOS core |
+| lowercase `readme.md` anywhere | the owner's draft of a feature; adopted into TODO.md and an issue each | **owner** |
 | `scrapnote-<UNIXUSAT>.<name>.md` | notes and drafts not sorted yet; UNIXUSAT is the note's birth in Unix milliseconds (`task devlog:scrapnote`) | anyone; the owner's are never rewritten |
 
 ## How a batch moves

@@ -150,3 +150,20 @@ into `development`, MINOR when something lands on `master` (then `master` goes b
 into `development`), MAJOR when a milestone is closed; every bump is pushed to
 `releasing` and becomes a GitHub release. Done by `.github/workflows/bump.yml` and
 `release.yml` (#9).
+## 2026-12-28, INQUIRIES: the readme.md drafts
+
+Word for word from INQUIRIES.md (committed on `dev/Sarverott`, #15):
+
+> ### check all `readme.md` files 
+>
+> lowercase was intented to be readed
+>
+> after adopted into TODO can be removed 
+>
+> each contains draft of feacher (issue-branch-PR-... etc.)
+
+Adopted into TODO.md, phase 3: one issue per draft (#18, #19, #20), and #17 for the setup.
+
+## 2026-12-28, the fifth order
+
+> prepare separed scripts in `scripts/setup/` dir that installs libvirt and OpenTofu, then add task `setup` that lounches `scripts/setup/Taskfile.yml` included into main task file. default task of setup lounches `install:opentofu` and `install:libvirt` but they will be internal tasks not listed when we list main task list of root dir of repo. your draft PR was altered - i attached development relation with issue. let me know when we you will be ready then i will install whatever you need (sudo bypass for you is not yet easy to provide because limitations delivered by providers of this agentic shell client unfortunatelly...)

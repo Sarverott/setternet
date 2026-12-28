@@ -64,3 +64,15 @@ Agents write here; the owner reads. Findings, and what was not verified.
   whole conventional history.
 - The BOS core keeps its default `"revision": "minor"` bump next to ours (it
   merges defaults over `bos.json`); `bos flow bump` is not used here.
+## 2026-12-28 — Cleo, #17 setup scripts
+
+- Tried here without sudo: `task setup DRY_RUN=1` (every command printed,
+  none run), `task setup:check` (tofu, virsh, groups missing; `/dev/kvm` and
+  QEMU 10.2.1 already there), `task setup:install:opentofu` refused as
+  internal. shellcheck clean. The real install is the owner's (sudo).
+- Package names checked with `apt-cache policy` on Ubuntu 26.04: `qemu-kvm`
+  is gone there, `qemu-system-x86` replaces it. `genisoimage` is for the
+  libvirt provider's cloud-init disks — to verify against the provider's
+  version when #10 starts.
+- `task setup` belongs to the host now (the include); the clone's own setup
+  (uv sync, npm ci) moved to `task init`.
