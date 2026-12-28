@@ -78,7 +78,8 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task lab:ssh -- gateway\|client [cmd]` / `task lab:down` | into a lab machine / the lab removed (images and secrets stay) |
 | `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
 | `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
-| `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task check` | branch name, anatomy, versions, the security scan, tests (the pre-commit hook) |
+| `task scan` / `task secrets:scan` | bandit on the Python code / trufflehog over the git history |
 | `task spec:list` / `task spec:validate` | the plans of `openspec/` (OpenSpec): changes in progress and specs built / checked strictly |
 | `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |

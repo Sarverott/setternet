@@ -15,6 +15,7 @@
 | SSH into the lab needs the lab's key | dropbear: no passwords, key `secrets/lab_ed25519` | |
 | the gateway's SSH is not open on its WAN | a rule allows only 192.168.150.1, the host | |
 | keys never reach git | `secrets/`, `data/images/`, the state are gitignored | GitGuardian on every pull request |
+| hostile input to seiaic-techlab is refused | shared checks (`guard`), deny by default | `tests/redteam/` on every commit; bandit (`task scan`) |
 | the test peer is not on your LAN | it listens on 192.168.150.1 only, and is not started again after a reboot | |
 | the serial consoles are not open to the host's users | `LAB_CONSOLE_MODE` (`.env`, default from `.env.example`): **ssh** (default), no TCP port at all, the console is a pty only libvirt opens; **password**, on 127.0.0.1 but root's password asked (32+ characters, `secrets/console-root.password`, only its hash in the image) | by hand (#33): no listener on 4501/4502 in ssh mode, a shell through `virsh console`; in password mode no shell before login, a wrong password refused |
 
