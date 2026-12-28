@@ -18,6 +18,8 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
 - [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
 - [x] CI: `task check` and `cz check` on pull requests (`.github/workflows/checks.yml`, #8)
+- [x] versions and releases by events (Q7): `bump.yml`, `release.yml` (#9)
+- [ ] the first bump and release, once #9 is in `development`
 - [ ] milestone 1 and its phases as GitHub milestones and issues
 
 ## Phase 2: the armored pipe (milestone 1, phase 1 of ROADMAP)
