@@ -167,3 +167,24 @@ Adopted into TODO.md, phase 3: one issue per draft (#18, #19, #20), and #17 for 
 ## 2026-12-28, the fifth order
 
 > prepare separed scripts in `scripts/setup/` dir that installs libvirt and OpenTofu, then add task `setup` that lounches `scripts/setup/Taskfile.yml` included into main task file. default task of setup lounches `install:opentofu` and `install:libvirt` but they will be internal tasks not listed when we list main task list of root dir of repo. your draft PR was altered - i attached development relation with issue. let me know when we you will be ready then i will install whatever you need (sudo bypass for you is not yet easy to provide because limitations delivered by providers of this agentic shell client unfortunatelly...)
+
+## 2026-12-28, the sixth order
+
+> about that "still open" - that moment when i spot there "root" and "open" with "serial console on 127.0.0.1:4501" with something accessible from WAN spotted somewhere then "anyone" and "this host" it thrilled me a lot... i rushed to check with netcat, then i turn that all down quickly, but now i see that you done just what we was talking about: first prototype with totally not secured dev demo... cool, good that we does that when we are aware of that and when have heavy WAN fortifying but in release we need to apply in this situation full notice about that it is early unsecured state yet XDDD. let's rewrite README.md with more about what it is and how it works (common readme intro) with more explanatory in `docs/<chapter>/<topic>.md` files, including removal of `docs/readme.md` and writing index of documentation in `docs/README.md`. for begginers friendly place files named `docs/GETTING_STARTED.md` and `docs/INSTALLATION.md` and for comprehensive compedium of knowledge add there dir with our glossary that contains own naming and other specific keywords. after that all then yes, land it and let the first release go.
+
+The draft `docs/readme.md` (Sett), removed by that order, word for word:
+
+> bring comprehensive manuals and docs about this project - this helps focus on details
+>
+> keep ideas simple
+>
+> every concept is collection of steps
+>
+> all that we listed can be implemented step by step, phase by phase
+>
+> progress can be spotted, measured and it brings conclusions or reflections that leads to further sumarisations and explainings
+
+**Decision:** README.md rewritten with a notice of the early, unsecured state; `docs/README.md`
+(index), `docs/GETTING_STARTED.md`, `docs/INSTALLATION.md`, chapters `docs/lab/` and
+`docs/workflow/`, `docs/glossary/` (#18). Then `dev/Cleo` lands in `development` and the
+first release goes.
