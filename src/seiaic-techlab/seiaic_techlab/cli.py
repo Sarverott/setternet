@@ -10,6 +10,9 @@
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
   seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
   seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
+  seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (token: secrets/api.token)
+  seiaic-techlab api token [--show]     the API's token made when missing
+  seiaic-techlab api openapi [--write]  the OpenAPI document (--write: docs/api/openapi.json)
 """
 
 from __future__ import annotations
@@ -63,6 +66,14 @@ def run(argv: list[str] | None = None) -> int:
     for name in ("trust", "forget", "fingerprint"):
         ssh_cmd.add_parser(name).add_argument("machine")
 
+    api = groups.add_parser("api", help="the lab API (FastAPI, the api extra)")
+    api_cmd = api.add_subparsers(dest="command", required=True)
+    api_serve = api_cmd.add_parser("serve")
+    api_serve.add_argument("--host", default="127.0.0.1")
+    api_serve.add_argument("--port", type=int, default=8750)
+    api_cmd.add_parser("token").add_argument("--show", action="store_true")
+    api_cmd.add_parser("openapi").add_argument("--write", action="store_true")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -81,6 +92,8 @@ def run(argv: list[str] | None = None) -> int:
 
     if args.group == "ssh":
         return _ssh(root, args)
+    if args.group == "api":
+        return _api(root, args)
 
     mode = _mode(root)
     if args.command == "mode":
@@ -130,6 +143,28 @@ def _ssh(root: Path, args: argparse.Namespace) -> int:
     else:
         for line in remote.pinned(root, args.machine) or ["nothing pinned"]:
             print(f"{args.machine}: {line}")
+    return 0
+
+
+def _api(root: Path, args: argparse.Namespace) -> int:
+    from . import api
+
+    if args.command == "serve":
+        api.serve(root, args.host, args.port)
+    elif args.command == "token":
+        token, made = api.ensure_token(root)
+        print(f"{'made' if made else 'kept'} {api.TOKEN_FILE}", file=sys.stderr)
+        if args.show:
+            print(token)
+    else:
+        text = api.openapi_json(root)
+        if args.write:
+            target = root / "docs/api/openapi.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            print(f"wrote {target.relative_to(root)}", file=sys.stderr)
+        else:
+            sys.stdout.write(text)
     return 0
 
 
