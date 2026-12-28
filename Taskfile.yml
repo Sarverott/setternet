@@ -3,8 +3,9 @@
 
 version: '3'
 
-# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task; the shell wins
-dotenv: ['.env']
+# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task: the shell
+# wins, then .env (this machine's, gitignored), then .env.example (the defaults, committed)
+dotenv: ['.env', '.env.example']
 
 vars:
   # the bos command: from npm by default, or a local checkout of the core through $BOS
