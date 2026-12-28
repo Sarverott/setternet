@@ -65,7 +65,8 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | Command | What it does |
 | ------- | ------------ |
 | `task` | every task of the project |
-| `task setup MEMBER=<name>` | `uv sync`, `npm ci` (git hooks), who you are |
+| `task init MEMBER=<name>` | this clone: `uv sync`, `npm ci` (git hooks), who you are |
+| `task setup` / `task setup:check` | this host: OpenTofu and libvirt installed (sudo; `DRY_RUN=1` only prints) / what is there |
 | `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |

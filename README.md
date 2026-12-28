@@ -13,7 +13,7 @@ The network of BOS hosts: workshops of one owner, and zones of organizations tha
 
 ## Working here
 
-`task setup MEMBER=<name>` once, then `task` lists the procedures; `task status`, `task flow` and `task devlog:state` show the project as BOS sees it. Agents read [`AGENTS.md`](AGENTS.md); contributors [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
+`task init MEMBER=<name>` once (and `task setup` for the lab's host), then `task` lists the procedures; `task status`, `task flow` and `task devlog:state` show the project as BOS sees it. Agents read [`AGENTS.md`](AGENTS.md); contributors [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## Licence
 

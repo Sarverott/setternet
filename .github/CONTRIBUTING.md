@@ -16,8 +16,12 @@ Node.js with npm (git hooks and the BOS core), and the [GitHub CLI](https://cli.
 ```sh
 git clone https://github.com/Sarverott/setternet.git
 cd setternet && git switch development
-task setup MEMBER=<your-name>
+task init MEMBER=<your-name>
 ```
+
+The lab itself needs OpenTofu and libvirt with QEMU/KVM on its host (Debian or
+Ubuntu LTS): `task setup` installs them with sudo (`task setup DRY_RUN=1` shows
+the commands first), `task setup:check` says what is there.
 
 ## The way of a change
 
