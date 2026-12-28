@@ -28,7 +28,7 @@
 | DNS without `LAB_WG_DNS` | the gateway asks the host for names over WAN: what the lab looks up leaks outside the tunnel | DNS through the tunnel by default (TODO, phase 2) |
 | keys unencrypted on disk | `secrets/` and the images hold private keys in plain files (mode 0600) | an encrypted store (BOS sarcophag, or the services VM's vault) |
 | the lab's key is everyone's key | one SSH key opens every lab machine | a key per machine |
-| host keys not checked | `task lab:ssh` does not remember the machines' host keys (they change with every image) | known_hosts written when an image is built |
+| host keys not checked by the shell scripts | `task lab:ssh` and `net-check.sh` do not remember the machines' host keys (they change with every image); `seiaic-techlab ssh` does pin them | the scripts moved onto `seiaic-techlab ssh`; keys made at build time |
 | the gateway's own traffic | the gateway itself may still use WAN (updates, DNS) | to be reviewed with the real upstream |
 | no real upstream tried | everything was checked against the local test peer only | TODO, phase 2 |
 | the WireGuard tunnel to a company | the lab makes it safe, not allowed: ask your company first | |
