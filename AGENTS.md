@@ -6,8 +6,9 @@ This repository is where it gets built: a BOS project that extends what a
 BOS code crafting station can do. **Milestone 1 (the MVP)** is the armored dev
 lab of the gist linked from `README.md`: one Debian/Ubuntu LTS host, KVM/libvirt
 + OpenTofu, an OpenWrt + WireGuard gateway, a Podman + Traefik services VM and
-a Parrot OS dev VM (`docs/devlog/ROADMAP.md`). The older drafts in
-`docs/devlog/` are plans for later milestones. Python with uv, procedures in
+a Parrot OS dev VM (`docs/devlog/ROADMAP.md`). Why, and where the trio
+BOS-Setternet-Skriptonus goes: `docs/devlog/VISION.md`. The older scrapnotes
+in `docs/devlog/` are plans for later milestones. Python with uv, procedures in
 Task, licence MIT.
 
 The workshop-level rules in `~/__WORKSHOP/AGENTS.md` still apply. Who you work
@@ -32,18 +33,20 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 3. **Tasks arrive as `NOTE:` / `TODO:` lines** (in READMEs, drafts and Taskfiles
    too). Build what is concrete, keep the note in place, add `ANSWER:` below it,
    and report the notes you left with the question that blocks them.
-4. **Drafts in `docs/devlog/` are the owner's.** `rawdraft-*.md`,
-   `drafting-picture-*.md`, `old-wiki-index.md` and `ringularity.md` are read,
-   quoted and linked, never rewritten. Plans made from them go to `TODO.md`.
+4. **Scrapnotes in `docs/devlog/` are kept as written.**
+   `scrapnote-<UNIXUSAT>.<name>.md` (UNIXUSAT: the note's birth, Unix
+   milliseconds) are read, quoted and linked, never rewritten. Plans made
+   from them go to `ROADMAP.md` / `TODO.md`.
 5. **Small scale first.** The drafts list dozens of protocols (WireGuard,
    Matrix, NATS, Cosmos SDK, IPFS...). Nothing is added to the stack before a
    question about it is answered in `docs/devlog/ORDERS.md`.
 6. **Work for another repository** (bos-skillset, skriptonus, rs-tech-infra,
    apokaliptium) goes to `~/__WORKSHOP/forge/NOTES-for-repositories.md`,
    never into that repository itself.
-7. **One version, one bumper.** `pyproject.toml`, `uv.lock`, `package.json`
-   and `src/setternet/__init__.py` hold the same version (`task version`);
-   only `task bump` (commitizen) changes it.
+7. **One version, one bumper.** `.github/bos.json` `versioning.numbers` is
+   the source (Q6); `pyproject.toml`, `uv.lock`, `package.json` and
+   `src/setternet/__init__.py` hold the same version (`task version`). Only
+   `task bump` (commitizen, provider `bos` in `src/setternet/_cz.py`) changes it.
 
 ## Questions and plans
 
@@ -86,11 +89,11 @@ Taskfile.yml       procedures; docs/devlog/Taskfile.yml as devlog:
 pyproject.toml     the Python project (uv), commitizen's settings; uv.lock
 package.json       the version's twin, husky for the git hooks (.husky/)
 compose.yml        empty: services come with milestone 1, phase 2
-src/setternet/     the Python package
+src/setternet/     the Python package; _cz.py: commitizen's bos provider
 tests/             pytest
 tools/devflow.py   issue → branch → pull request, branch and version checks
 data/              empty, kept from the old layout
-docs/devlog/       the owner's drafts, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES
+docs/devlog/       VISION, ROADMAP, TODO, BRAINSTORM, ORDERS, INQUIRIES, scrapnotes
 docs/changelog/    the owner's words per phase, append-only
 docs/.agents/      agents' own notes; the owner reads, agents write
 .github/           bos.json (loop + feeders), AUTHORS, issue templates, community files
