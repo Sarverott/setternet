@@ -32,7 +32,7 @@ The README's TODO: "reshaping this project to be proper BOS project".
 Each lowercase `readme.md` is the draft of a feature (INQUIRIES, 2026-12-28):
 issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`.
 
-- [ ] `scripts/setup/`: install libvirt and OpenTofu, `task setup` (#17)
+- [x] `scripts/setup/`: install libvirt and OpenTofu, `task setup`, `task setup:check` (#17)
 - [ ] `docs/readme.md`: manuals, every concept a collection of steps (#18)
 - [ ] `scripts/builders/readme.md`: one folder per image, binary, container or VM (#19)
 - [ ] `services/readme.md`: the dev-lab-iac tree of draft 3 mapped onto `services/` (#20)
