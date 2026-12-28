@@ -99,6 +99,13 @@ locals {
   )
 }
 
+# the image's content: the volume below names it only by its URL, which stays the same when
+# the image is built again, so without this a new image would not make new machines
+resource "terraform_data" "image" {
+  for_each = local.guests
+  input    = filesha256("${var.images}/openwrt-${each.key}.img")
+}
+
 # the built image, as it came out of the builder; a guest only writes its own overlay
 resource "libvirt_volume" "base" {
   for_each = local.guests
@@ -107,6 +114,9 @@ resource "libvirt_volume" "base" {
   target   = { format = { type = "raw" } }
   create = {
     content = { url = "file://${var.images}/openwrt-${each.key}.img" }
+  }
+  lifecycle {
+    replace_triggered_by = [terraform_data.image[each.key]]
   }
 }
 
