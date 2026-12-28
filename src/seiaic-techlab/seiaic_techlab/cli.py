@@ -14,6 +14,7 @@
   seiaic-techlab api token [--show]     the API's token made when missing
   seiaic-techlab api openapi [--write]  the OpenAPI document (--write: docs/api/openapi.json)
   seiaic-techlab containers ps|run|stop|rm [--on <machine>]   containers through Podman, checked
+  seiaic-techlab ai models | ai chat [--model M] <prompt...>   an OpenAI-compatible endpoint (Ollama, LiteLLM)
 """
 
 from __future__ import annotations
@@ -92,6 +93,14 @@ def run(argv: list[str] | None = None) -> int:
     for name in ("stop", "rm"):
         con2_cmd.add_parser(name).add_argument("name")
 
+    ai = groups.add_parser("ai", help="the AI bridge (Ollama, LiteLLM; the ai extra)")
+    ai_cmd = ai.add_subparsers(dest="command", required=True)
+    ai_cmd.add_parser("models")
+    ai_chat = ai_cmd.add_parser("chat")
+    ai_chat.add_argument("--model", default="")
+    ai_chat.add_argument("--system", default="")
+    ai_chat.add_argument("prompt", nargs="*", help="the prompt; read from standard input when empty")
+
     args = parser.parse_args(argv)
     root = (args.root or config.find_root()).resolve()
 
@@ -114,6 +123,16 @@ def run(argv: list[str] | None = None) -> int:
         return _api(root, args)
     if args.group == "containers":
         return _containers(root, args)
+    if args.group == "ai":
+        from . import ai as bridge
+
+        settings = bridge.Settings(root)
+        if args.command == "models":
+            print("\n".join(bridge.models(settings)))
+        else:
+            prompt = " ".join(args.prompt) or sys.stdin.read()
+            print(bridge.chat(settings, prompt, model=args.model, system=args.system))
+        return 0
 
     mode = _mode(root)
     if args.command == "mode":

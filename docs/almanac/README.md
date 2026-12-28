@@ -31,3 +31,5 @@ solve alone gets its case too, marked **open**, with the question that blocks it
 - [rebase-exec-empty-branch](cataclistics/rebase-exec-empty-branch.md): the pre-commit hook refused commits during a rebase
 - [hyphen-package-not-importable](cataclistics/hyphen-package-not-importable.md): a Python package folder with a hyphen
 - [test-canaries-flagged](cataclistics/test-canaries-flagged.md): test canaries were flagged as hardcoded passwords
+- [staged-leftovers-after-failed-commit](cataclistics/staged-leftovers-after-failed-commit.md): a failed commit left its files staged, and the next commit took them
+- [shell-settings-leak-into-tests](cataclistics/shell-settings-leak-into-tests.md): the shell's lab settings leaked into the tests
