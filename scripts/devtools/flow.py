@@ -67,6 +67,26 @@ def classify(branch: str) -> tuple[str, str | None]:
     return "unknown", None
 
 
+def check_branch(branch: str, base: str | None = None) -> str | None:
+    """None when the branch follows the rules (and goes into the right base), else what is wrong."""
+    kind, into = classify(branch)
+    if kind == "unknown":
+        return (
+            f"branch {branch!r} breaks the rules: dev-<MEMBER>/<{'|'.join(CATEGORIES)}>/<short-title>, "
+            f"dev/<MEMBER>, or a station of the loop"
+        )
+    if base and into and base != into:
+        return f"{branch} goes into {into}, not into {base}"
+    return None
+
+
+def current_branch() -> str:
+    """The branch being worked on; in a pull request's CI run the head branch (HEAD is detached there)."""
+    import os
+
+    return os.environ.get("GITHUB_HEAD_REF") or run("git", "branch", "--show-current")
+
+
 def category_of(labels: list[str]) -> str:
     found = [label for label in labels if label in CATEGORIES]
     if len(found) != 1:
@@ -177,8 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--body", default="")
     p = sub.add_parser("pr", help="push the issue's branch and open its pull request into dev/<MEMBER>")
     p.add_argument("--draft", action="store_true")
-    p = sub.add_parser("check-branch", help="fail when a branch breaks the naming rules")
+    p = sub.add_parser("check-branch", help="fail when a branch breaks the naming rules or targets a wrong base")
     p.add_argument("branch", nargs="?")
+    p.add_argument("--base", help="the branch it is merged into (default: $GITHUB_BASE_REF in a pull request)")
     sub.add_parser("check-versions", help="fail when the files hold different versions")
     sub.add_parser("name", help="the branch name an issue would get").add_argument("words", nargs=2, metavar=("category", "title"))
 
@@ -193,15 +214,14 @@ def main(argv: list[str] | None = None) -> int:
         case "name":
             print(issue_branch(member(), *args.words))
         case "check-branch":
-            branch = args.branch or run("git", "branch", "--show-current")
-            kind, into = classify(branch)
-            if kind == "unknown":
-                print(
-                    f"branch {branch!r} breaks the rules: dev-<MEMBER>/<{'|'.join(CATEGORIES)}>/<short-title>, "
-                    f"dev/<MEMBER>, or a station of the loop",
-                    file=sys.stderr,
-                )
+            import os
+
+            branch = args.branch or current_branch()
+            base = args.base or os.environ.get("GITHUB_BASE_REF") or None
+            if problem := check_branch(branch, base):
+                print(problem, file=sys.stderr)
                 return 1
+            kind, into = classify(branch)
             print(f"{branch}: {kind}" + (f" → {into}" if into else ""))
         case "check-versions":
             found = versions()
