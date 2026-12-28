@@ -65,6 +65,9 @@ def test_versions_differ(tmp_path):
     assert found[".github/bos.json"] == "0.2.0"
     assert found["package.json"] == "0.1.0"
     assert found["uv.lock"] is None
+    assert found["Cargo.toml"] is None
+    (tmp_path / "Cargo.toml").write_text('[package]\nname = "setternet"\nversion = "0.2.0"\n')
+    assert devflow.versions(tmp_path)["Cargo.toml"] == "0.2.0"
 
 
 def test_check_branch_base():
