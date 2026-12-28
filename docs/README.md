@@ -38,6 +38,7 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | ---- | ---------------- |
 | [workflow/issues-branches-prs.md](workflow/issues-branches-prs.md) | one issue, one branch, one pull request; and the branches of the members |
 | [workflow/versioning-and-releases.md](workflow/versioning-and-releases.md) | where the version lives, what moves it, and how a release is made |
+| [workflow/planning.md](workflow/planning.md) | how a part is planned before it is built: OpenSpec's specs, changes and archive |
 | [workflow/writing-docs.md](workflow/writing-docs.md) | the rules of the docs: no arrows or character drawings, Mermaid for pictures, links that resolve |
 | [workflow/devlog.md](workflow/devlog.md) | how plans, questions and the owner's decisions are kept |
 
