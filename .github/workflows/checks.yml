@@ -27,6 +27,8 @@ jobs:
       - run: uv sync --frozen
       - name: task check
         run: task check
+      - name: the core (C + Rust)
+        run: task core:test
       - name: conventional commits
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

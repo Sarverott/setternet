@@ -5,9 +5,10 @@ the setternet, a network of hosts and organizations that share one system.
 
 > [!WARNING]
 > **Early prototype, not secured for real use.** The lab works and is tested, but it
-> is a development demo: it gives a root shell to anyone logged into its host (the
-> serial consoles), keeps its own keys unencrypted on disk, and was never checked
-> against a real upstream. Run it only on a machine you trust, behind your own
+> is a development demo: it keeps its own keys unencrypted on disk, lets its DNS out
+> past the tunnel unless configured, and was never checked against a real upstream.
+> (The serial consoles no longer give a root shell to the host's users: see
+> `LAB_CONSOLE_MODE` in [.env.example](.env.example).) Run it only on a machine you trust, behind your own
 > firewall. What is and is not protected: [docs/lab/security.md](docs/lab/security.md).
 
 ## What it is

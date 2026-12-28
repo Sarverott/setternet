@@ -3,8 +3,9 @@
 
 version: '3'
 
-# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task; the shell wins
-dotenv: ['.env']
+# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task: the shell
+# wins, then .env (this machine's, gitignored), then .env.example (the defaults, committed)
+dotenv: ['.env', '.env.example']
 
 vars:
   # the bos command: from npm by default, or a local checkout of the core through $BOS
@@ -89,7 +90,7 @@ tasks:
   # --- versions ---------------------------------------------------------------------
 
   version:
-    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py)
+    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py, Cargo.toml)
     cmds: ['{{.DEVFLOW}} check-versions']
 
   bump:
@@ -102,6 +103,27 @@ tasks:
     desc: a conventional commit asked for step by step (commitizen)
     interactive: true
     cmds: [uv run --frozen cz commit]
+
+  # --- the core (C + Rust) ----------------------------------------------------------
+
+  core:build:
+    desc: 'the core of src/setternet: the Rust part (cargo) and the C part, linked by CMake into build/libsetternet_core.a'
+    sources: [CMakeLists.txt, Cargo.toml, .github/bos.json, src/setternet/**/*, tests/core/*]
+    generates: [build/libsetternet_core.a, build/test_core]
+    cmds:
+      - cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - cmake --build build
+
+  core:test:
+    desc: the core's tests - Rust's own (cargo test) and the C side calling Rust (ctest)
+    deps: [core:build]
+    cmds:
+      - cargo test --quiet
+      - ctest --test-dir build --output-on-failure
+
+  core:clean:
+    desc: remove the core's build output (build/, target/)
+    cmds: [rm -rf build target]
 
   # --- checks -----------------------------------------------------------------------
 

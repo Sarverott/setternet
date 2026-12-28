@@ -8,8 +8,9 @@ lab of the gist linked from `README.md`: one Debian/Ubuntu LTS host, KVM/libvirt
 + OpenTofu, an OpenWrt + WireGuard gateway, a Podman + Traefik services VM and
 a Parrot OS dev VM (`docs/devlog/ROADMAP.md`). Why, and where the trio
 BOS-Setternet-Skriptonus goes: `docs/devlog/VISION.md`. The older scrapnotes
-in `docs/devlog/` are plans for later milestones. Python with uv, procedures in
-Task, licence MIT.
+in `docs/devlog/` are plans for later milestones. The lab's control in Python
+with uv (`src/seiaic-techlab/`), the core in C and Rust (`src/setternet/`),
+procedures in Task, licence MIT.
 
 The workshop-level rules in `~/__WORKSHOP/AGENTS.md` still apply. Who you work
 with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/agents/`.
@@ -44,9 +45,10 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    apokaliptium) goes to `~/__WORKSHOP/forge/NOTES-for-repositories.md`,
    never into that repository itself.
 7. **One version, one bumper.** `.github/bos.json` `versioning.numbers` is
-   the source (Q6); `pyproject.toml`, `uv.lock`, `package.json` and
-   `src/setternet/__init__.py` hold the same version (`task version`). Only
-   commitizen (provider `bos` in `src/setternet/_cz.py`) changes it, run by
+   the source (Q6); `pyproject.toml`, `uv.lock`, `package.json`,
+   `src/seiaic-techlab/seiaic_techlab/__init__.py` and `Cargo.toml` hold the
+   same version (CMake reads bos.json itself) (`task version`). Only
+   commitizen (provider `bos` in `src/seiaic-techlab/seiaic_techlab/_cz.py`) changes it, run by
    `.github/workflows/bump.yml` on events (Q7): PATCH per pull request merged
    into `development`, MINOR on `master`, MAJOR per closed milestone. Never
    bump by hand on a member's branch.
@@ -72,7 +74,10 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
 | `task setup` / `task setup:check` | this host: OpenTofu and libvirt installed (sudo; `DRY_RUN=1` only prints) / what is there |
 | `task lab:up` / `task lab:peer` / `task lab:net-check` | the lab on this host (OpenTofu + libvirt) / the local WireGuard test peer / the kill-switch checked from lab-client |
 | `task lab:ssh -- gateway\|client [cmd]` / `task lab:down` | into a lab machine / the lab removed (images and secrets stay) |
+| `task lab:console -- gateway\|client` | a machine's serial console, by `LAB_CONSOLE_MODE` (`.env`, defaults in `.env.example`) |
+| `uv run seiaic-techlab config` | the settings that count (shell, `.env`, `.env.example`) and where each comes from |
 | `task check` | branch name, anatomy, versions, tests (the pre-commit hook) |
+| `task core:build` / `task core:test` | the core of `src/setternet/` (CMake + cargo) / its Rust and C tests (CI runs them) |
 | `task issue:new -- <category> "<title>"` / `issue:start -- <n>` / `issue:pr` | the way of one issue |
 | `task commit` / `task bump` | a conventional commit / the next version (commitizen) |
 | `task status` | the workshop as BOS sees it, findings about this project included |
@@ -95,7 +100,9 @@ Taskfile.yml       procedures; docs/devlog/Taskfile.yml as devlog:
 pyproject.toml     the Python project (uv), commitizen's settings; uv.lock
 package.json       the version's twin, husky for the git hooks (.husky/)
 compose.yml        empty, kept from the old layout
-src/setternet/     the Python package; _cz.py: commitizen's bos provider
+src/seiaic-techlab/ the Python control of the lab: package seiaic_techlab, command seiaic-techlab;
+                   _cz.py: commitizen's bos provider
+src/setternet/     the core, in C and Rust only (CMakeLists.txt, Cargo.toml in the root)
 tests/             pytest
 scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
   setup/           dependencies, common tools, network config, .env read/write

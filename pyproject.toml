@@ -1,6 +1,6 @@
 [project]
 name = "setternet"
-version = "0.1.2"
+version = "0.1.3"
 description = "The network of BOS hosts: workshops of one owner, and zones of organizations, in one system"
 readme = "README.md"
 license = "MIT"
@@ -14,15 +14,21 @@ Homepage = "https://github.com/Sarverott/setternet"
 Issues = "https://github.com/Sarverott/setternet/issues"
 
 [project.scripts]
-setternet = "setternet:main"
+seiaic-techlab = "seiaic_techlab:main"
 
 # commitizen's `bos` provider: .github/bos.json versioning.numbers is the version's source (Q6)
 [project.entry-points."commitizen.provider"]
-bos = "setternet._cz:BosProvider"
+bos = "seiaic_techlab._cz:BosProvider"
 
 [build-system]
 requires = ["uv_build>=0.12.20,<0.13.0"]
 build-backend = "uv_build"
+
+# the Python control of the lab lives in src/seiaic-techlab/ (a hyphen cannot be imported, so the
+# package inside is seiaic_techlab); src/setternet/ holds the core in C and Rust (CMake, Cargo)
+[tool.uv.build-backend]
+module-root = "src/seiaic-techlab"
+module-name = "seiaic_techlab"
 
 [dependency-groups]
 dev = [
@@ -36,7 +42,8 @@ pythonpath = ["scripts/devtools"]
 
 # Conventional commits checked by the commit-msg hook (.husky/commit-msg), and the one
 # bump of the project: `task bump` raises .github/bos.json versioning.numbers (the source,
-# Q6), then pyproject.toml + uv.lock, package.json and src/setternet/__init__.py together,
+# Q6), then pyproject.toml + uv.lock, package.json, src/seiaic-techlab/seiaic_techlab/__init__.py
+# and Cargo.toml together (CMakeLists.txt reads bos.json itself),
 # writes CHANGELOG.md and tags v<version>.
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -48,5 +55,6 @@ update_changelog_on_bump = true
 changelog_file = "CHANGELOG.md"
 version_files = [
     "package.json:\"version\"",
-    "src/setternet/__init__.py:__version__",
+    "src/seiaic-techlab/seiaic_techlab/__init__.py:__version__",
+    "Cargo.toml:^version",
 ]

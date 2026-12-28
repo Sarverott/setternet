@@ -1,3 +1,22 @@
+## v0.1.3 (2026-12-28)
+
+### Feat
+
+- **core**: the C part, and CMake linking both into libsetternet_core.a (#34)
+- **core**: the Rust part of the core, a C ABI in src/setternet/lib.rs (#34)
+- **lab**: the images and the machines follow the console's mode (#33)
+- **techlab**: the console's modes, ssh and password, and the command seiaic-techlab (#33)
+- **techlab**: the settings from .env.example, .env and the shell (#33)
+
+### Fix
+
+- **lab**: no "password: <value>" wording for GitGuardian to take as a secret (#38)
+- **lab**: a new image makes new machines (#36)
+
+### Refactor
+
+- **python**: the Python package becomes seiaic-techlab (#32)
+
 ## v0.1.2 (2026-12-28)
 
 ## v0.1.1 (2026-12-28)

@@ -1,0 +1,23 @@
+# The core of setternet, its Rust part (src/setternet/*.rs). CMakeLists.txt builds it with
+# cargo and links it with the C part (src/setternet/*.c): `task core:build`, `task core:test`.
+# The version is commitizen's to change, with every other file that holds one (task version).
+[package]
+name = "setternet"
+version = "0.1.3"
+edition = "2024"
+description = "The core of setternet, in Rust and C"
+license = "MIT"
+repository = "https://github.com/Sarverott/setternet"
+publish = false
+
+[lib]
+name = "setternet"
+path = "src/setternet/lib.rs"
+# staticlib for the C side (CMake links it), rlib for Rust's own tests and crates
+crate-type = ["staticlib", "rlib"]
+
+[profile.release]
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

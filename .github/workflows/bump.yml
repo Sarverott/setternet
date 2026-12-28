@@ -3,7 +3,7 @@
 #   a pull request merged into master      → MINOR (on master, then master back into development)
 #   a GitHub milestone closed              → MAJOR (on development)
 # commitizen writes .github/bos.json (the source), pyproject.toml, uv.lock, package.json,
-# src/setternet/__init__.py and CHANGELOG.md, and tags v<version>. Every bump is pushed to
+# src/seiaic-techlab/seiaic_techlab/__init__.py and CHANGELOG.md, and tags v<version>. Every bump is pushed to
 # `releasing` and made a GitHub release (release.yml).
 name: bump
 
