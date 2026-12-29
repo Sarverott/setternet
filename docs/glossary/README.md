@@ -23,6 +23,7 @@ sarcophag...) are explained in the BOS glossary:
 | [Kill-switch](kill-switch.md) | The rule that the lab has no network at all when its tunnel is down. |
 | [lab-gateway](lab-gateway.md) | The lab's router: an OpenWrt VM between `virbr-lab` and `virbr-wan`, and the end of the WireGuard tunnel. |
 | [lab-services](lab-services.md) | The lab's services VM: Debian 13 with rootless Podman on `virbr-lab` at 10.88.0.20, behind the gateway's kill-switch. |
+| [lab-bastion](lab-bastion.md) | The lab's entry: Alpine on `virbr-lab` (10.88.0.10) and `virbr-ctl` (10.77.0.10); SSH router, logs, time, vault. |
 | [lab-client](lab-client.md) | A small OpenWrt VM on `virbr-lab` at 10.88.0.50 that stands where the dev VM will stand, so the checks can look at the lab from inside. |
 | [Test peer](test-peer.md) | A container on the host (alpine + wireguard-tools) that plays the [upstream](upstream.md) while the lab is checked: 10.200.0.1 in the tunnel, listening on 192.168.150.1:51820. |
 | [Upstream](upstream.md) | The WireGuard server at the other end of the lab's tunnel: the only place the lab's traffic may go. |

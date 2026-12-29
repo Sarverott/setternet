@@ -123,3 +123,13 @@ Not done, not verified:
   the gateway's UDP flow still points at the removed container, and the 25 s keepalives
   keep it from expiring. `task lab:peer` starts wg0 again (new port, new flow). The same
   could bite a real upstream behind Docker on another host.
+- **lab-bastion (#86), not verified:** the host's rules for `virbr-ctl` on this host
+  (`task setup:firewall` needs the owner's sudo; the rules were only loaded twice in a
+  throwaway network namespace). Until they are installed, lab-gateway reaches the consoles of
+  mode bastion over virbr-wan (root's password still asked), and the bastion reaches the
+  host's sshd and mail server on 10.77.0.1. The flood test sent about 1,080 lines a second;
+  whether nftables' 256 kB/s or the sending shell loop set that pace was not told apart. NTP
+  from a real upstream: the test peer has none, so only the fallback clock (stratum 10) was seen.
+- **Boot order:** a machine that boots while the bastion is down backs off its NTP polls
+  (systemd-timesyncd: up to 34 minutes); its logs wait in rsyslog's disk queue (lab-services)
+  or are lost (OpenWrt's logd keeps them in RAM only and has no queue).

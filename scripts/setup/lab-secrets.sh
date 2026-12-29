@@ -5,6 +5,7 @@
 #   wg-peer.key / .pub        WireGuard of the local test peer (task lab:peer)
 #   services_host_ed25519     lab-services' own SSH host key, made here so that it is pinned
 #                             in known_hosts before the machine ever boots (add-services-vm)
+#   bastion_host_ed25519      lab-bastion's, the same way (add-bastion)
 # WireGuard keys are made with wireguard-tools in a throwaway Alpine container, as the host
 # does not need wireguard-tools for anything else.
 set -euo pipefail
@@ -25,21 +26,28 @@ for name in wg-gateway wg-peer; do
 	echo "made secrets/$name.key" >&2
 done
 
-# lab-services' host key, and its line in known_hosts: the first connection is checked like
-# any later one. The address is LAB_SERVICES_IP (checked by seiaic-techlab when the seed is made).
-if [ ! -s "$secrets/services_host_ed25519" ]; then
-	ssh-keygen -q -t ed25519 -N '' -C "lab-services" -f "$secrets/services_host_ed25519"
-	echo "made secrets/services_host_ed25519" >&2
-fi
-services_ip="${LAB_SERVICES_IP:-10.88.0.20}"
+# a machine's own host key, made here, and its line in known_hosts: the first connection to
+# it is checked like any later one (add-services-vm, add-bastion)
+#   host_key <name> <address>    secrets/<name>_host_ed25519, pinned for <address>
 known="$secrets/known_hosts"
-line="$services_ip $(cut -d' ' -f1,2 "$secrets/services_host_ed25519.pub")"
-if ! grep -qxF "$line" "$known" 2> /dev/null; then
-	# an older key for that address is replaced: the key made here is the machine's
-	touch "$known"
-	grep -v "^$services_ip " "$known" > "$known.part" || true
-	printf '%s\n' "$line" >> "$known.part"
-	chmod 0600 "$known.part"
-	mv "$known.part" "$known"
-	echo "pinned lab-services ($services_ip) in secrets/known_hosts" >&2
-fi
+host_key() {
+	local name="$1" address="$2" line
+	if [ ! -s "$secrets/${name}_host_ed25519" ]; then
+		ssh-keygen -q -t ed25519 -N '' -C "lab-$name" -f "$secrets/${name}_host_ed25519"
+		echo "made secrets/${name}_host_ed25519" >&2
+	fi
+	line="$address $(cut -d' ' -f1,2 "$secrets/${name}_host_ed25519.pub")"
+	if ! grep -qxF "$line" "$known" 2> /dev/null; then
+		# an older key for that address is replaced: the key made here is the machine's
+		touch "$known"
+		grep -v "^$address " "$known" > "$known.part" || true
+		printf '%s\n' "$line" >> "$known.part"
+		chmod 0600 "$known.part"
+		mv "$known.part" "$known"
+		echo "pinned lab-$name ($address) in secrets/known_hosts" >&2
+	fi
+}
+# lab-services at LAB_SERVICES_IP (checked by seiaic-techlab when the seed is made);
+# lab-bastion at its address on virbr-ctl, where the host reaches it
+host_key services "${LAB_SERVICES_IP:-10.88.0.20}"
+host_key bastion 10.77.0.10

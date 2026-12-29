@@ -19,7 +19,9 @@ ssh_pwauth: false
 # the host key made on the host (secrets/services_host_ed25519) and pinned in
 # secrets/known_hosts before this boot: the machine is never trusted on first use
 ssh_deletekeys: true
-ssh_genkeytypes: []
+# ed25519 only, and that one is given below, so none is generated (an empty list fails
+# cloud-init's schema)
+ssh_genkeytypes: [ed25519]
 ssh_keys:
   ed25519_private: @HOST_PRIVATE_KEY@
   ed25519_public: @HOST_PUBLIC_KEY@

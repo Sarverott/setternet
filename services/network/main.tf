@@ -3,6 +3,8 @@
 #   virbr-wan   192.168.150.0/24  NAT to the host's uplink; only lab-gateway is on it
 #   virbr-lab   10.88.0.0/24      isolated: the host has no address here, the gateway is its router
 #   virbr-mgmt  10.99.0.0/24      isolated, host 10.99.0.1: the host <-> dev VM link (phase 3)
+#   virbr-ctl   10.77.0.0/24      isolated, host 10.77.0.1: the host <-> lab-bastion link, and
+#                                 nothing else on it (add-bastion; tests/test_bastion.py)
 #
 #   lab-gateway  OpenWrt (scripts/builders/openwrt/gateway): eth0 lan, eth1 wan, wg0 upstream
 #   lab-client   OpenWrt (scripts/builders/openwrt/client): a stand-in guest for the checks
@@ -10,6 +12,7 @@
 # Each guest's serial console (its boot log, and a shell for debugging) by console_mode (#33):
 #   ssh       a pty only libvirt opens (virsh console; from elsewhere qemu+ssh://), no TCP port
 #   password  TCP 127.0.0.1 (gateway 4501, client 4502), root's password asked (set at first boot)
+#   bastion   as password, on 10.77.0.1 (virbr-ctl) instead: reached from lab-bastion
 
 terraform {
   required_providers {
@@ -33,11 +36,23 @@ variable "pool_path" {
 variable "console_mode" {
   type        = string
   default     = "ssh"
-  description = "how the serial consoles are reached: ssh (a pty, only through libvirt) or password (TCP on 127.0.0.1); LAB_CONSOLE_MODE"
+  description = "how the serial consoles are reached: ssh (a pty, only through libvirt), password (TCP on 127.0.0.1) or bastion (TCP on 10.77.0.1); LAB_CONSOLE_MODE"
   validation {
-    condition     = contains(["ssh", "password"], var.console_mode)
-    error_message = "console_mode is ssh or password."
+    condition     = contains(["ssh", "password", "bastion"], var.console_mode)
+    error_message = "console_mode is ssh, password or bastion."
   }
+}
+
+# where a console's TCP port listens, by mode (seiaic_techlab.console.LISTEN is the same;
+# tests/test_bastion.py compares them): never 0.0.0.0, and in mode bastion never the loopback.
+# A list of mode and address, not a map: a mode's name next to a value reads to secret
+# scanners as a leaked password
+locals {
+  console_listen = [
+    { mode = "password", host = "127.0.0.1" },
+    { mode = "bastion", host = "10.77.0.1" },
+  ]
+  console_host = one([for listen in local.console_listen : listen.host if listen.mode == var.console_mode])
 }
 
 variable "with_client" {
@@ -78,6 +93,16 @@ resource "libvirt_network" "mgmt" {
   autostart = true
   bridge    = { name = "virbr-mgmt" }
   ips       = [{ address = "10.99.0.1", prefix = 24 }]
+}
+
+# the host and lab-bastion only: no forward (isolated), no DHCP, no DNS for the guest. The
+# consoles of mode bastion listen on the host's address here; only services/bastion/ attaches.
+resource "libvirt_network" "ctl" {
+  name      = "setternet-ctl"
+  autostart = true
+  bridge    = { name = "virbr-ctl" }
+  ips       = [{ address = "10.77.0.1", prefix = 24 }]
+  dns       = { enable = "no" }
 }
 
 locals {
@@ -168,12 +193,15 @@ resource "libvirt_domain" "guest" {
     # it a pty (no port to connect to: only libvirt opens it). A pty given here would not do:
     # libvirt picks its /dev/pts/N itself, and the provider takes that for a change
     serials = [{
-      source   = var.console_mode == "password" ? { tcp = { host = "127.0.0.1", service = each.value.serial, mode = "bind" } } : null
-      protocol = var.console_mode == "password" ? { type = "raw" } : null
+      source   = local.console_host != null ? { tcp = { host = local.console_host, service = each.value.serial, mode = "bind" } } : null
+      protocol = local.console_host != null ? { type = "raw" } : null
       target   = { port = 0 }
     }]
     rngs = [{ model = "virtio", backend = { random = "/dev/urandom" } }]
   }
+
+  # a console of mode bastion binds 10.77.0.1, which exists once virbr-ctl is up
+  depends_on = [libvirt_network.ctl]
 
   lifecycle {
     replace_triggered_by = [libvirt_volume.disk[each.key]]
@@ -183,7 +211,7 @@ resource "libvirt_domain" "guest" {
 output "guests" {
   value = { for name, guest in local.guests : name => {
     domain  = "lab-${name}"
-    console = var.console_mode == "password" ? "127.0.0.1:${guest.serial} (root's password in secrets/console-root.password)" : "virsh console lab-${name}"
+    console = local.console_host != null ? "${local.console_host}:${guest.serial} (root's password in secrets/console-root.password)" : "virsh console lab-${name}"
   } }
 }
 
@@ -195,4 +223,9 @@ output "pool" {
 
 output "lab_network" {
   value = libvirt_network.lab.name
+}
+
+# the bastion's second network (services/bastion/); no other module may attach to it
+output "ctl_network" {
+  value = libvirt_network.ctl.name
 }

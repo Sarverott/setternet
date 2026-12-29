@@ -7,7 +7,7 @@
 #    and its SHA-512 compared with LAB_DEBIAN_IMAGE_SHA512 before anything opens it;
 #    a difference stops the build (seiaic-techlab build debian-source checks both settings);
 # 2. a copy is baked with customize.txt by virt-customize in the setternet-guestfs container
-#    (Dockerfile): packages (fetched by the build from Debian's mirrors, on this host),
+#    (../guestfs/Dockerfile): packages (fetched by the build from Debian's mirrors, on this host),
 #    users, sshd, nftables; no setting goes into the image;
 # 3. the seed (seed/: address, the lab's key, the machine's own host key) is filled by
 #    seiaic-techlab build debian-seed, every value checked, and packed as a NoCloud ISO.
@@ -43,7 +43,7 @@ trap 'rm -rf "$work"' EXIT
 
 # 2. baked in the guestfs container, on a copy
 cp "$base" "$work/disk.qcow2"
-docker build -q -t setternet-guestfs "$here" > /dev/null
+docker build -q -t setternet-guestfs "$here/../guestfs" > /dev/null
 echo "baking with virt-customize (a few minutes)" >&2
 docker run --rm --device /dev/kvm \
 	-v "$work:/work" -v "$here:/builder:ro" -w /builder \

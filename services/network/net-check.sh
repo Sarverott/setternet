@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The "done when" of phase 1 (#10), checked from a machine behind the gateway:
-#   ./net-check.sh [client|services]    lab-client by default (the stand-in for the dev VM)
+#   ./net-check.sh [client|services|bastion]    lab-client by default (the stand-in for the dev VM)
 #   with the tunnel up   it reaches the peer in the tunnel, and nothing outside it
 #   with wg0 down        it reaches nothing at all: the kill-switch
 # Needs the lab up (task lab:up) and the upstream: the local test peer (task lab:peer), or a
@@ -9,7 +9,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 ssh_to() { "$here/lab-ssh.sh" "$@"; }
 from="${1:-client}"
-case "$from" in client | services) ;; *) echo "net-check from client or services, not $from" >&2; exit 2 ;; esac
+case "$from" in client | services | bastion) ;; *) echo "net-check from client, services or bastion, not $from" >&2; exit 2 ;; esac
 probe="${LAB_WG_PROBE:-10.200.0.1}"
 outside=("${LAB_WAN_GATEWAY:-192.168.150.1}" 1.1.1.1)
 failed=0

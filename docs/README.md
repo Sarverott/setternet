@@ -22,6 +22,7 @@ done, checked and seen done. Start at the top; go deeper only when you need to.
 | ---- | ---------------- |
 | [lab/architecture.md](lab/architecture.md) | the machines, the three networks, their addresses, and why the shape is the protection |
 | [lab/gateway.md](lab/gateway.md) | lab-gateway: its image, its first boot, its zones, and the settings to point it at a real upstream |
+| [lab/bastion.md](lab/bastion.md) | lab-bastion: the lab's entry; SSH through it, logs by sender, time, the vault, consoles in mode bastion |
 | [lab/services-vm.md](lab/services-vm.md) | lab-services: Debian with rootless Podman, its checked image and seed, its pinned host key |
 | [lab/checks.md](lab/checks.md) | `task lab:net-check`: every probe, and what a failure means |
 | [lab/security.md](lab/security.md) | **what is protected and what is not yet** — read before running it anywhere that matters |

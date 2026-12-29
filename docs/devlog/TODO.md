@@ -47,8 +47,8 @@ Planned in `openspec/changes/` (#68, #73, #77), built in this order; each change
 issue, one branch and one pull request. Done when `ai.lab.internal` answers through the
 corporate AI and `git.lab.internal` accepts pushes, through the gates.
 
-- [ ] `add-services-vm`: Debian 13 baked on the host (Q9), checksum pinned, rootless Podman, host key made by the lab, `10.88.0.20` behind the gateway
-- [ ] `add-bastion`: Alpine (Q15), the lab's entry: the SSH router, consoles through `virbr-ctl`, rsyslog for every machine, NTP, the vault of produced secrets; the minimal dev machine
+- [x] `add-services-vm` (#83, v0.2.7): Debian 13 baked on the host (Q9), checksum pinned, rootless Podman, host key made by the lab, `10.88.0.20` behind the gateway
+- [x] `add-bastion` (#86): Alpine (Q15), the lab's entry: the SSH router, consoles through `virbr-ctl`, rsyslog for every machine, NTP, the vault of produced secrets; the minimal dev machine
 - [ ] `add-lab-ingress`: the lab CA (name constraints to `lab.internal`), Traefik from a file as a Quadlet unit, listed names in dnsmasq
 - [ ] `add-ai-gateway`: LiteLLM at `ai.lab.internal`; OpenAI-, Anthropic-compatible, Ollama and Hugging Face upstreams (Q10), both APIs to clients
 - [ ] `add-host-ollama`: the host's Ollama for the services VM through one rule, off by default (Q14)
@@ -65,6 +65,9 @@ Kept so they are not forgotten.
 
 - [ ] High-level authentication at the gates: TOTP, FIDO2 security keys, WebAuthn passkeys (Q13: "we will be back to it")
 - [ ] An encrypted vault disk on the bastion, unlocked at boot (`add-bastion`)
+- [ ] The bastion forwards the lab's logs over TLS to `LAB_LOG_FORWARD`, once the lab CA exists (`add-bastion`, `add-lab-ingress`)
+- [ ] The read-only lab API on `10.77.0.1:8750` for the bastion, its token in the vault (`add-bastion`)
+- [ ] `seiaic-techlab` on the bastion, in place of the `lab-console` script (with the gates)
 - [ ] LiteLLM's database: virtual keys per client, budgets (`add-ai-gateway`)
 - [ ] Gitea Actions and its runner (`add-lab-git`)
 - [ ] The docs as an Astro site (Q11)

@@ -50,10 +50,17 @@ Every line should say what is there; none should say "not installed". More:
 task lab:up
 ```
 
-About two minutes the first time. It makes the lab's keys in `secrets/` (never
-committed), builds two OpenWrt images in Docker (`data/images/`), and asks OpenTofu to
-create the libvirt networks, the storage pool and two VMs: **lab-gateway** and
-**lab-client**. `task lab:plan` shows what it would change, without changing it.
+A few minutes the first time. It makes the lab's keys in `secrets/` (never committed),
+builds the images in Docker (`data/images/`): two OpenWrt images, then Debian's and Alpine's,
+baked by libguestfs in a container. Then it asks OpenTofu to create the libvirt networks,
+the storage pool and four VMs:
+
+- **lab-gateway**, the router at the end of the tunnel;
+- **lab-client**, a stand-in guest for the checks;
+- **lab-services**, for the services;
+- **lab-bastion**, the entry, which every SSH goes through.
+
+`task lab:plan` shows what it would change, without changing it.
 
 ## 4. The upstream
 
@@ -81,7 +88,7 @@ tunnel down it reaches nothing at all. Every probe is explained in
 
 ```sh
 task lab:ssh -- gateway            # a shell on lab-gateway
-task lab:ssh -- client             # a shell on lab-client, through the gateway
+task lab:ssh -- client             # a shell on lab-client, through lab-bastion
 task lab:ssh -- gateway wg show    # one command
 ```
 
