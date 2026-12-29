@@ -1,0 +1,58 @@
+# Design: desktops in the web gate
+
+## Context
+
+libvirt can give each machine a VNC server for its screen, run by QEMU on the host. noVNC
+is a VNC client in the browser that speaks over a WebSocket.
+
+```mermaid
+flowchart LR
+    novnc["noVNC in the UI"]
+    ws["WebSocket /v1/desktops/dev<br/>session cookie, Origin, ticket"]
+    vnc["QEMU's VNC<br/>127.0.0.1, port from libvirt"]
+    novnc --- ws
+    ws --- vnc
+```
+
+## Decisions
+
+### VNC on the loopback only, the gate is the only way to it
+
+Every `graphics` block in OpenTofu sets `listen` to `127.0.0.1` and autoport. A test
+reads the OpenTofu files and fails on any other address. QEMU's VNC password (8
+characters, DES) is not relied on; the loopback and the gate are the locks.
+
+*Not taken:* websockify as a separate program. It would be one more listening process
+whose target can be set by its command line; the gate's own bridge knows only libvirt's
+answer for a `lab-*` machine.
+
+### The bridge finds the port, the request does not name it
+
+`<machine>` is checked by `guard.name` and must be a `lab-*` domain; the gate asks
+`virsh domdisplay` for its VNC address and accepts only `127.0.0.1` with a port of 5900 or
+above. The request never carries a port or an address.
+
+### The same WebSocket checks as terminals
+
+Session cookie, the gate's own `Origin`, a one-time ticket (30 s); frames bounded; one desktop
+per machine per device; the gate session's end closes it; open and close are logged.
+
+### noVNC as a package, its options closed
+
+`@novnc/novnc` pinned in the lockfile, imported as a module; clipboard sync off, view-only
+off by default and available as a toggle. Its files come from the gate.
+
+## Threats
+
+| Threat | Where it enters | What stops it |
+| ------ | --------------- | ------------- |
+| VNC reached from the network | QEMU | `listen 127.0.0.1` checked by a test of the OpenTofu files |
+| the bridge used to reach any port of the host | `<machine>` | no port or address in the request; `lab-*` only; libvirt's answer must be the loopback, port 5900 or above |
+| a hostile page opens a desktop | the upgrade | `Origin`, one-time ticket, session cookie |
+| a flood | frames | size caps; one desktop per machine per device |
+| the clipboard leaks between machine and device | noVNC | clipboard sync off |
+
+## Risks
+
+- Until phase 3 brings a machine with a screen, the bridge is tested against a fake VNC
+  server; the view lists no desktops.

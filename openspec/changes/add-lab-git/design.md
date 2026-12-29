@@ -7,7 +7,7 @@ The door (change `add-lab-ingress`) routes `git.lab.internal` to a container on
 
 ```mermaid
 flowchart LR
-    dev["lab machines<br/>and the host by forward"]
+    dev["lab machines<br/>dev machines, the gates' sessions"]
     door["Traefik<br/>git.lab.internal :443"]
     gitea["Gitea<br/>SQLite, /srv/lab/gitea"]
     dev ---|"HTTPS"| door
