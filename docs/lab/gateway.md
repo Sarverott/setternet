@@ -30,7 +30,8 @@ script, so no setting can become a command on the gateway.
 | `wg0` | WireGuard 10.200.0.2/24, one peer (the upstream), keepalive 25 s, routes to its allowed IPs |
 | zone `vpn` | wg0; masquerade, MSS clamping (`mtu_fix`); input and forward rejected |
 | forwarding | **from lan to vpn only** (the default from lan to wan is deleted) |
-| SSH | key only (`secrets/lab_ed25519.pub`), no passwords; from WAN only from 192.168.150.1 |
+| SSH | key only (`secrets/lab_ed25519.pub`), no passwords; from WAN only from 192.168.150.1 (the way in when the bastion is down); from the lan only from lab-bastion (10.88.0.10) |
+| logs, time | `logd` sends to lab-bastion over TCP 514; `sysntpd` asks lab-bastion only |
 
 ## The settings
 

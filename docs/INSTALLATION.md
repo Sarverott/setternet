@@ -26,7 +26,7 @@ all there.
 
 ## Tools the project installs: `task setup`
 
-`task setup` runs two scripts of `scripts/setup/`, which use sudo:
+`task setup` runs three scripts of `scripts/setup/`, which use sudo:
 
 - **install-opentofu.sh**: OpenTofu from its official APT repository, as
   [opentofu.org](https://opentofu.org/docs/intro/install/deb/) describes it: two signing
@@ -35,8 +35,13 @@ all there.
 - **install-libvirt.sh**: `qemu-system-x86`, `qemu-utils`, `libvirt-daemon-system`,
   `libvirt-clients`, `virtinst`, `dnsmasq-base`, `genisoimage`, `ovmf`; the libvirt daemon
   enabled; your user in the groups `libvirt` and `kvm`.
+- **host-firewall.sh** (`task setup:firewall` on its own): the host's rules for `virbr-ctl`,
+  lab-bastion's network, in a table of their own (`/etc/setternet/host-firewall.nft`, loaded
+  by `setternet-firewall.service` at boot). The host's address there, 10.77.0.1, answers on
+  `virbr-ctl` only, and the bastion reaches the consoles and nothing else of the host's
+  ([lab/bastion.md](lab/bastion.md)).
 
-Both leave alone what is already there. To see every command before anything runs:
+They leave alone what is already there. To see every command before anything runs:
 
 ```sh
 task setup DRY_RUN=1

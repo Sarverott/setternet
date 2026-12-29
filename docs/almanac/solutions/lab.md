@@ -11,3 +11,5 @@ The lab on its host: libvirt, OpenTofu, OpenWrt images, the test peer.
 - [mode-in-shell-no-rebuild](../cataclistics/mode-in-shell-no-rebuild.md): a setting given only in the shell did not rebuild the images
 - [docker-conntrack-stale-peer](../cataclistics/docker-conntrack-stale-peer.md): a new test peer was not found by the old tunnel
 - [seed-volume-iso-format](../cataclistics/seed-volume-iso-format.md): the seed's volume broke the apply: "was raw, but now iso"
+- [runcmd-restart-kills-daemon](../cataclistics/runcmd-restart-kills-daemon.md): rsyslog dead after the first boot, restarted by cloud-init
+- [busybox-lsblk-no-pairs](../cataclistics/busybox-lsblk-no-pairs.md): the vault and log disks were never formatted on Alpine

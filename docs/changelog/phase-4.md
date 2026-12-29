@@ -144,3 +144,11 @@ SSH gate run on it, the serial consoles are reached through it, rsyslog collects
 every machine and delivers them out, it is the lab's NTP server, and it keeps the secrets
 the lab produces. Who enters through it by the web app, the web API or SSH is authorised
 inside; red-team tests keep checking it. Change `add-bastion`; the gates' changes move onto it.
+
+**Changed while building (#86):** the host reaches the bastion directly on its own network,
+`virbr-ctl`, so the gateway is no jump any more; it stays reachable from the host as the way
+in when the bastion is down. The bastion takes SSH from the host only. Its consoles are opened
+with a small `lab-console` script until `seiaic-techlab` comes to the bastion with the gates.
+doas, Alpine's own, replaces sudo there. The host needs rules of its own for `virbr-ctl`
+(`task setup:firewall`, sudo): without them the host answered for the consoles' address on
+every network. Forwarding the logs over TLS waits for the lab CA (TODO, *Later*).
