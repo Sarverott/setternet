@@ -2,15 +2,15 @@
 
 ### Requirement: Terminals reach the lab's machines only
 
-A terminal SHALL open only to a machine of the lab's SSH targets, over the remote-command capability; the gate SHALL NOT start any process on the host for a terminal.
+A terminal SHALL open only to a machine of the lab's SSH targets other than the bastion, over the remote-command capability; the gate SHALL NOT start any local process for a terminal.
 
 #### Scenario: A terminal to the services VM
 - **WHEN** a member with a gate session opens a terminal to `services`
 - **THEN** a shell for `lab` on `lab-services` answers in the browser
 
 #### Scenario: The host itself (hostile)
-- **WHEN** the machine asked for is `host`, `local`, `localhost`, `../bin/sh` or `--help`
-- **THEN** 404, and nothing starts on the host
+- **WHEN** the machine asked for is `host`, `local`, `localhost`, `bastion`, `../bin/sh` or `--help`
+- **THEN** 404, and nothing starts on the bastion or the host
 
 ### Requirement: Only the member's own page opens a terminal
 
