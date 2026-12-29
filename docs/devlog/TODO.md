@@ -43,18 +43,28 @@ an issue, its branch `dev-<MEMBER>/<category>/<title>`, then `dev/<MEMBER>`, the
 
 ## Phase 4: the services VM (milestone 1, phase 2 of ROADMAP)
 
-Planned in `openspec/changes/` (#68, #73), built in this order; each change is one issue, one
-branch and one pull request. Done when `ai.lab.internal` answers through the corporate AI
-and `git.lab.internal` accepts pushes.
+Planned in `openspec/changes/` (#68, #73, #77), built in this order; each change is one
+issue, one branch and one pull request. Done when `ai.lab.internal` answers through the
+corporate AI and `git.lab.internal` accepts pushes, through the gates.
 
-- [ ] `add-services-vm`: Debian 13 baked on the host, checksum pinned, rootless Podman, host key made by the lab, `10.88.0.20` behind the gateway
-- [ ] `add-lab-ingress`: the lab CA (name constraints to `lab.internal`), Traefik from a file as a Quadlet unit, listed names in dnsmasq, `ssh forward` on the host's loopback
-- [ ] `add-ai-gateway`: LiteLLM at `ai.lab.internal`, generated config, the upstream key as a Podman secret, the lab CA in `seiaic-techlab ai`
+- [ ] `add-services-vm`: Debian 13 baked on the host (Q9), checksum pinned, rootless Podman, host key made by the lab, `10.88.0.20` behind the gateway
+- [ ] `add-bastion`: Alpine (Q15), the lab's entry: the SSH router, consoles through `virbr-ctl`, rsyslog for every machine, NTP, the vault of produced secrets; the minimal dev machine
+- [ ] `add-lab-ingress`: the lab CA (name constraints to `lab.internal`), Traefik from a file as a Quadlet unit, listed names in dnsmasq
+- [ ] `add-ai-gateway`: LiteLLM at `ai.lab.internal`; OpenAI-, Anthropic-compatible, Ollama and Hugging Face upstreams (Q10), both APIs to clients
+- [ ] `add-host-ollama`: the host's Ollama for the services VM through one rule, off by default (Q14)
 - [ ] `add-lab-git`: Gitea at `git.lab.internal`, locked before the first request, git over SSH on 2222
+- [ ] `add-device-registry`: device names `setternet-<kind><number>`, each with its WireGuard key and certificate, cut off by one command (Q13)
+- [ ] `add-ssh-gate`: the bastion's sshd, jumps to the lab machines only, keys per device; the host forwards `127.0.0.1:2200` (WireGuard optional, Q12)
+- [ ] `add-web-gate`: on the bastion, the device's certificate and a password (Q13), a Vue UI without JSX; the host forwards `127.0.0.1:8443`
+- [ ] `add-web-terminals`: xterm.js to the lab's machines over the lab's SSH, never a shell on the host or the bastion
+- [ ] `add-web-desktops`: noVNC to libvirt's VNC on `virbr-ctl` (screens come with phase 3's dev VMs)
 
-The two gates, the lab's only open ports (Q11, changelog phase 4):
+## Later
 
-- [ ] `add-ssh-gate`: a second sshd on the host, keys only, jumps to the gateway only, no shell
-- [ ] `add-web-gate`: the lab API and a Vue UI (no JSX) over HTTPS, a device certificate and a TOTP code
-- [ ] `add-web-terminals`: xterm.js to the lab's machines over the lab's SSH, never a shell on the host
-- [ ] `add-web-desktops`: noVNC to libvirt's VNC on the host's loopback (screens come with phase 3's dev VMs)
+Kept so they are not forgotten.
+
+- [ ] High-level authentication at the gates: TOTP, FIDO2 security keys, WebAuthn passkeys (Q13: "we will be back to it")
+- [ ] An encrypted vault disk on the bastion, unlocked at boot (`add-bastion`)
+- [ ] LiteLLM's database: virtual keys per client, budgets (`add-ai-gateway`)
+- [ ] Gitea Actions and its runner (`add-lab-git`)
+- [ ] The docs as an Astro site (Q11)

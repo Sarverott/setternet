@@ -8,19 +8,23 @@ is a VNC client in the browser that speaks over a WebSocket.
 ```mermaid
 flowchart LR
     novnc["noVNC in the UI"]
-    ws["WebSocket /v1/desktops/dev<br/>session cookie, Origin, ticket"]
-    vnc["QEMU's VNC<br/>127.0.0.1, port from libvirt"]
+    ws["WebSocket /v1/desktops/dev on the bastion<br/>session cookie, Origin, ticket"]
+    vnc["QEMU's VNC on the host<br/>10.77.0.1, port from the host's API"]
     novnc --- ws
     ws --- vnc
 ```
 
 ## Decisions
 
-### VNC on the loopback only, the gate is the only way to it
+### VNC on the control network only, the gate is the only way to it
 
-Every `graphics` block in OpenTofu sets `listen` to `127.0.0.1` and autoport. A test
-reads the OpenTofu files and fails on any other address. QEMU's VNC password (8
-characters, DES) is not relied on; the loopback and the gate are the locks.
+Every `graphics` block in OpenTofu sets `listen` to `10.77.0.1` (the host on `virbr-ctl`, where
+only the bastion lives) and autoport. A test reads the OpenTofu files and fails on any other
+address. QEMU's VNC password (8 characters, DES) is not relied on; the two-member network and
+the gate are the locks.
+
+*Not taken:* `127.0.0.1`, the first plan. The gate runs on the bastion (Q15), which cannot
+reach the host's loopback.
 
 *Not taken:* websockify as a separate program. It would be one more listening process
 whose target can be set by its command line; the gate's own bridge knows only libvirt's
@@ -28,9 +32,10 @@ answer for a `lab-*` machine.
 
 ### The bridge finds the port, the request does not name it
 
-`<machine>` is checked by `guard.name` and must be a `lab-*` domain; the gate asks
-`virsh domdisplay` for its VNC address and accepts only `127.0.0.1` with a port of 5900 or
-above. The request never carries a port or an address.
+`<machine>` is checked by `guard.name` and must be a `lab-*` domain; the gate asks the host's
+API (`/v1/machines/<name>/display`, read-only, from `virsh domdisplay`) for its VNC address and
+accepts only `10.77.0.1` with a port of 5900 or above. The request never carries a port or an
+address.
 
 ### The same WebSocket checks as terminals
 
@@ -46,8 +51,8 @@ off by default and available as a toggle. Its files come from the gate.
 
 | Threat | Where it enters | What stops it |
 | ------ | --------------- | ------------- |
-| VNC reached from the network | QEMU | `listen 127.0.0.1` checked by a test of the OpenTofu files |
-| the bridge used to reach any port of the host | `<machine>` | no port or address in the request; `lab-*` only; libvirt's answer must be the loopback, port 5900 or above |
+| VNC reached from the network | QEMU | `listen 10.77.0.1` (two members on that network) checked by a test of the OpenTofu files |
+| the bridge used to reach any port of the host or the lab | `<machine>` | no port or address in the request; `lab-*` only; the answer must be `10.77.0.1`, port 5900 or above |
 | a hostile page opens a desktop | the upgrade | `Origin`, one-time ticket, session cookie |
 | a flood | frames | size caps; one desktop per machine per device |
 | the clipboard leaks between machine and device | noVNC | clipboard sync off |

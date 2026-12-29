@@ -3,8 +3,8 @@
 ## Context
 
 `seiaic_techlab.remote` already opens pinned, key-only SSH sessions to the lab's machines
-through the gateway (targets `gateway`, `client`, `services`). The web gate (change
-`add-web-gate`) holds the member's session.
+(targets `gateway`, `client`, `services`). The web gate (change `add-web-gate`) runs on the
+bastion (`add-bastion`), which sits on `virbr-lab` and reaches the machines directly.
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,7 @@ flowchart LR
     m["lab-services<br/>a shell for lab"]
     xterm --- ws
     ws --- remote
-    remote ---|"SSH through the gateway"| m
+    remote ---|"SSH from the bastion over virbr-lab"| m
 ```
 
 ## Decisions
@@ -22,8 +22,9 @@ flowchart LR
 ### Only the lab's targets, only over SSH
 
 `<machine>` must be a name of `remote.targets` (checked by `guard.name` and then looked up);
-anything else is 404. The session is a paramiko channel with a pty (`xterm-256color`) as the
-target's user. The gate has no code that starts a local process for a terminal.
+anything else is 404 (the bastion is not a target of the gate). The session is a paramiko
+channel with a pty (`xterm-256color`) as the target's user; the lab's key it uses is the
+gate user's copy in the vault. The gate has no code that starts a local process for a terminal.
 
 *Not taken:* Laufeison's local shell bridge and its terminals list with passwords. A web
 page that opens a shell on the host would make the host's user the prize of every bug in
@@ -55,7 +56,7 @@ way, how it ended). Keystrokes and output are never logged: they carry passwords
 
 | Threat | Where it enters | What stops it |
 | ------ | --------------- | ------------- |
-| a shell on the host | the terminal route | no local process code; targets of `remote` only |
+| a shell on the host or the bastion | the terminal route | no local process code; targets of `remote` only, the bastion excluded |
 | a hostile page opens a terminal (cross-site WebSocket hijacking) | the upgrade | `Origin` checked, one-time ticket from a CSRF-checked request |
 | a machine name that is a path or an option | `<machine>` | `guard.name`, then lookup in the targets |
 | escape sequences attacking the browser | output | xterm.js renders, OSC 52 and automatic links off; the UI writes nothing of the output into the DOM as HTML |

@@ -64,3 +64,78 @@ Laufeison is the reference for the UI's parts (its views and its terminal bridge
 its local shell and file routes), shakespeare-gui for the layout of Vue components; Astro
 is nice to have, later. New changes `add-web-gate` and `add-ssh-gate`; the loopback forward
 of `add-lab-ingress` is dropped, since the SSH gate carries forwards for admins (#73).
+
+## 2026-12-29, the eleventh order
+
+> answers was delivered
+
+**Decision:** the answers below committed as written on `dev/Sarverott` and landed first
+(#76, v0.2.4), then acted on (#77).
+
+## 2026-12-29, ORDERS: the answers to Q12-Q15
+
+Word for word from ORDERS.md (committed on `dev/Sarverott`, #76):
+
+> # Q12
+>
+> wireguard openes optional, localhost is default accessing
+>
+> other than these two are open only if it depends on what we do with it from inside
+>
+> # 13
+>
+> every device has own name
+>
+> - my PC is `setternet-H1`
+> - my current phone is `setternet-P19` because previous ids was assigned to old android farm to test out apps
+> - my oldest working laptop is `setternet-L1` and current casual thinkpad is `setternet-L5`
+> - 3d printer is `setternet-M1`
+> - paper printer is `setternet-C4`
+> - routers and other networking are `R`
+> - discs, drives and other storage units are `A`
+>
+> and yes, each should be fingerprinted, receives own key to wireguard and security encryption keys etc.
+>
+> TOTP and fido solutions sounds awsome, but for authentication let's wait with high level authentications, for now passwords and ssh keys are enought
+>
+> but do not forget it, we will be back to it in later future
+>
+> # Q14
+>
+> yep, do the lean
+>
+> # Q15
+>
+> huh, let's use alpine linux and it will also collect all possible logs from all of that by rsyslog to deliver it out. also make it default ntp if we can do it like that. connection with that serial console is through it, every ssh reaching is through it (ssh router) and we want it to store our produced secrets
+>
+> once we enter through this gateway by webapp, webapi or ssh we are authorised, but still keep test the security.
+
+### Q12. Where the gates listen
+
+**Decision:** the gates listen on `127.0.0.1` of the host by default; the host's WireGuard
+address is an option a member turns on (`LAB_GATE_WIREGUARD=1`). Any other port is opened
+only when work inside the lab needs it, by the change that needs it.
+
+### Q13. How the gates know it is you
+
+**Decision:** every device has its own name, `setternet-<kind><number>`: `H` a PC or host,
+`P` a phone, `L` a laptop, `M` a maker machine (the 3D printer), `C` a paper printer, `R`
+routers and other networking, `A` discs, drives and other storage. Every device is
+fingerprinted and gets its own keys: a WireGuard key pair and a device certificate (change
+`add-device-registry`). For now the web gate asks for the device's certificate and a
+password, the SSH gate for SSH keys. TOTP and FIDO wait, and are kept in TODO under *Later*
+so they are not forgotten.
+
+### Q14. An Ollama on the host for the lab
+
+**Decision:** as leaned: one rule on the gateway from the services VM to the host's Ollama,
+behind `LAB_AI_HOST_OLLAMA=0` (off) by default, as change `add-host-ollama`.
+
+### Q15. The minimal dev machine
+
+**Decision:** an Alpine Linux machine, `lab-bastion`, is the minimal dev machine and the
+lab's entry: every SSH passes through it (the SSH router), the web gate (UI and API) and the
+SSH gate run on it, the serial consoles are reached through it, rsyslog collects the logs of
+every machine and delivers them out, it is the lab's NTP server, and it keeps the secrets
+the lab produces. Who enters through it by the web app, the web API or SSH is authorised
+inside; red-team tests keep checking it. Change `add-bastion`; the gates' changes move onto it.
