@@ -1,0 +1,25 @@
+#cloud-config
+# lab-services' first boot (cloud-init, NoCloud seed). The placeholders between at-signs are
+# filled by `seiaic-techlab build debian-seed`: each value is checked against a strict form
+# and written as a quoted YAML string, so no value can add a key or a line here
+# (src/seiaic-techlab/seiaic_techlab/builders.py). The rest of the machine is baked into its
+# image (../customize.txt).
+hostname: lab-services
+fqdn: services.lab.internal
+
+# lab exists in the image; this gives it the lab's key. No "default" user: no debian account.
+users:
+  - name: lab
+    lock_passwd: true
+    ssh_authorized_keys:
+      - @LAB_SSH_PUBLIC_KEY@
+disable_root: true
+ssh_pwauth: false
+
+# the host key made on the host (secrets/services_host_ed25519) and pinned in
+# secrets/known_hosts before this boot: the machine is never trusted on first use
+ssh_deletekeys: true
+ssh_genkeytypes: []
+ssh_keys:
+  ed25519_private: @HOST_PRIVATE_KEY@
+  ed25519_public: @HOST_PUBLIC_KEY@

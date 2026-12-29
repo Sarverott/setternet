@@ -1,0 +1,2 @@
+# lab administers lab-services; it logs in with the lab's key only and has no password
+lab ALL=(ALL) NOPASSWD: ALL

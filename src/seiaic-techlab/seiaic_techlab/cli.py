@@ -8,6 +8,8 @@
   seiaic-techlab console password       secrets/console-root.password made when missing (--show prints it)
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
   seiaic-techlab build openwrt <role> --into <dir>   an OpenWrt image's first-boot files, values checked
+  seiaic-techlab build debian-source    the services VM's base image: its URL and SHA-512, checked
+  seiaic-techlab build debian-seed --into <dir>   the services VM's cloud-init seed, values checked
   seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
   seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
   seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (its token is in secrets/api.token)
@@ -65,6 +67,9 @@ def run(argv: list[str] | None = None) -> int:
     build_owrt = build_cmd.add_parser("openwrt")
     build_owrt.add_argument("role", choices=builders.ROLES)
     build_owrt.add_argument("--into", type=Path, required=True, help="the Image Builder's files/ directory")
+    build_cmd.add_parser("debian-source")
+    build_seed = build_cmd.add_parser("debian-seed")
+    build_seed.add_argument("--into", type=Path, required=True, help="the seed's directory")
 
     ssh = groups.add_parser("ssh", help="commands on the lab's machines (paramiko, the ssh extra)")
     ssh_cmd = ssh.add_subparsers(dest="command", required=True)
@@ -135,6 +140,14 @@ def run(argv: list[str] | None = None) -> int:
                 print(f"{key}={value}    # {where}")
         return 0
 
+    if args.group == "build" and args.command == "debian-source":
+        source = builders.debian_source(root)
+        print(source.url, source.sha512)
+        return 0
+    if args.group == "build" and args.command == "debian-seed":
+        for path in builders.write(builders.seed(root), args.into):
+            print(path.relative_to(args.into), file=sys.stderr)
+        return 0
     if args.group == "build":
         digest = None
         if _mode(root) == "password":
