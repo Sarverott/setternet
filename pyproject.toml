@@ -1,6 +1,6 @@
 [project]
 name = "setternet"
-version = "0.2.5"
+version = "0.2.6"
 description = "The network of BOS hosts: workshops of one owner, and zones of organizations, in one system"
 readme = "README.md"
 license = "MIT"

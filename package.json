@@ -1,6 +1,6 @@
 {
 	"name": "setternet",
-	"version": "0.2.5",
+	"version": "0.2.6",
 	"private": true,
 	"description": "The network of BOS hosts: workshops of one owner, and zones of organizations, in one system",
 	"license": "MIT",

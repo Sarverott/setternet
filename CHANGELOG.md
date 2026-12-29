@@ -1,3 +1,14 @@
+## v0.2.6 (2026-12-29)
+
+### Fix
+
+- **builders**: the OpenWrt first boot is data, not a script - every setting checked before it goes into the image
+
+### Refactor
+
+- **ci**: the workflows' steps moved into scripts/ci/, the bump's plan made of expressions
+- **tasks**: the Taskfiles' scripts moved into scripts/ - anatomy, scrapnote (its title by environment), setup:check
+
 ## v0.2.5 (2026-12-29)
 
 ## v0.2.4 (2026-12-29)
