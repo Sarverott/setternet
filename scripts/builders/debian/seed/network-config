@@ -1,0 +1,15 @@
+# lab-services on virbr-lab: a static address (LAB_SERVICES_IP, checked to be inside
+# 10.88.0.0/24 and not taken), the gateway as its only route and its DNS.
+version: 2
+ethernets:
+  lan:
+    match:
+      name: "en*"
+    addresses:
+      - @SERVICES_CIDR@
+    routes:
+      - to: default
+        via: 10.88.0.1
+    nameservers:
+      addresses: [10.88.0.1]
+      search: [lab.internal]

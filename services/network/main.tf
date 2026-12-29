@@ -186,3 +186,13 @@ output "guests" {
     console = var.console_mode == "password" ? "127.0.0.1:${guest.serial} (root's password in secrets/console-root.password)" : "virsh console lab-${name}"
   } }
 }
+
+# for the machines of later phases (services/services-vm/): where their disks go, which
+# network is the lab behind the gateway
+output "pool" {
+  value = libvirt_pool.lab.name
+}
+
+output "lab_network" {
+  value = libvirt_network.lab.name
+}

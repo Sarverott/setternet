@@ -28,6 +28,18 @@ module "network" {
   console_mode = var.console_mode
 }
 
+# phase 2: the services VM (add-services-vm, #83)
+module "services_vm" {
+  source      = "./services-vm"
+  images      = abspath("${path.root}/../data/images")
+  pool        = module.network.pool
+  lab_network = module.network.lab_network
+}
+
 output "network" {
   value = module.network
+}
+
+output "services_vm" {
+  value = module.services_vm
 }

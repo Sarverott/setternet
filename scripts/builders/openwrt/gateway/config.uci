@@ -44,6 +44,11 @@ set dhcp.lan.limit='100'
 set dhcp.@dnsmasq[0].domain='lab.internal'
 set dhcp.@dnsmasq[0].local='/lab.internal/'
 
+# lab-services by name: services.lab.internal (add-services-vm; LAB_SERVICES_IP)
+add dhcp domain
+set dhcp.@domain[-1].name='services.lab.internal'
+set dhcp.@domain[-1].ip='@SERVICES_IP@'
+
 add firewall zone
 set firewall.@zone[-1].name='vpn'
 add_list firewall.@zone[-1].network='wg0'

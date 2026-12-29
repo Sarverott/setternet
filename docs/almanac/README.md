@@ -34,4 +34,6 @@ solve alone gets its case too, marked **open**, with the question that blocks it
 - [staged-leftovers-after-failed-commit](cataclistics/staged-leftovers-after-failed-commit.md): a failed commit left its files staged, and the next commit took them
 - [shell-settings-leak-into-tests](cataclistics/shell-settings-leak-into-tests.md): the shell's lab settings leaked into the tests
 - [settings-pasted-into-first-boot](cataclistics/settings-pasted-into-first-boot.md): settings were pasted into the first boot's shell
+- [copy-in-keeps-host-uid](cataclistics/copy-in-keeps-host-uid.md): files baked into an image belonged to the dev user inside it
+- [seed-volume-iso-format](cataclistics/seed-volume-iso-format.md): the seed's volume broke the apply: "was raw, but now iso"
 - [adb-key-headless-emulator](cataclistics/adb-key-headless-emulator.md): an ADB key cannot be allowed on a headless emulator (open)
