@@ -32,7 +32,7 @@ flowchart TB
 | Phase | What | Done when |
 | ----- | ---- | --------- |
 | 1 ✓ | **The armored pipe**: libvirt networks + OpenWrt VM with WireGuard and dnsmasq | a guest behind OpenWrt reaches a corporate IP through WireGuard, and loses the network when the tunnel drops |
-| 2 | **Services VM**: Debian minimal + Podman + Traefik, then LiteLLM and Gitea | `ai.lab.internal` answers through the corporate AI, `git.lab.internal` accepts pushes |
+| 2 | **Services VM**: Debian minimal + Podman + Traefik, then LiteLLM and Gitea; planned in `openspec/changes/` (TODO phase 4) | `ai.lab.internal` answers through the corporate AI, `git.lab.internal` accepts pushes |
 | 3 | **Daily cockpit**: Parrot OS (VSCodium, gh, OpenCode through LiteLLM), dual-NIC, both modes (SSH at desk, noVNC from a 4 GB Chromebook); Wiki.js, Excalidraw, Planka, Logseq | a whole coding and documenting day inside the isolated network |
 | 4 | **Everything as code**: phases 1-3 rebuilt by `task lab:up` from zero; test guests (ChromiumOS, Windows) on demand | a fresh host gets the whole lab from one clone |
 
