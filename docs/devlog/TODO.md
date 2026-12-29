@@ -40,3 +40,14 @@ an issue, its branch `dev-<MEMBER>/<category>/<title>`, then `dev/<MEMBER>`, the
 - [x] `docs/readme.md`: manuals, every concept a collection of steps (#18): `docs/README.md`, GETTING_STARTED, INSTALLATION, `lab/`, `workflow/`, `glossary/`
 - [ ] `scripts/builders/readme.md`: one folder per image, binary, container or VM (#19)
 - [ ] `services/readme.md`: the dev-lab-iac tree of draft 3 mapped onto `services/` (#20)
+
+## Phase 4: the services VM (milestone 1, phase 2 of ROADMAP)
+
+Planned in `openspec/changes/` (#68), built in this order; each change is one issue, one
+branch and one pull request. Done when `ai.lab.internal` answers through the corporate AI
+and `git.lab.internal` accepts pushes.
+
+- [ ] `add-services-vm`: Debian 13 baked on the host, checksum pinned, rootless Podman, host key made by the lab, `10.88.0.20` behind the gateway
+- [ ] `add-lab-ingress`: the lab CA (name constraints to `lab.internal`), Traefik from a file as a Quadlet unit, listed names in dnsmasq, `ssh forward` on the host's loopback
+- [ ] `add-ai-gateway`: LiteLLM at `ai.lab.internal`, generated config, the upstream key as a Podman secret, the lab CA in `seiaic-techlab ai`
+- [ ] `add-lab-git`: Gitea at `git.lab.internal`, locked before the first request, git over SSH on 2222
