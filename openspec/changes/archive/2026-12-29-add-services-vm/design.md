@@ -25,18 +25,23 @@ flowchart LR
 ### The image is baked on the host, not installed at first boot
 
 `scripts/builders/debian/build.sh` takes the checked cloud image and runs `virt-customize`
-(libguestfs) on a copy: installs `podman`, `nftables`, `uidmap`, `slirp4netns`, `passt`,
-`catatonit`; adds the user `svc` (no password, linger on, subuids) and the admin `lab` (the
-lab's key only); turns off password logins and root logins in sshd; writes the nftables
-rules. The result goes to `data/images/` like the OpenWrt images, with a settings stamp.
+(libguestfs) on a copy, following `customize.txt`: installs `podman`, `uidmap`,
+`slirp4netns`, `passt`, `catatonit`, `nftables`; adds the user `svc` (no password, linger on,
+subuids) and the admin `lab` (the lab's key only); turns off password logins and root logins
+in sshd; writes the nftables rules. The result goes to `data/images/` like the OpenWrt images.
 
 *Not taken:* installing the packages at first boot through cloud-init. The machine would
 need the tunnel (and the corporate network's mirrors) to become what it is, a failed
 mirror would leave a half-made machine, and two builds a week apart would differ. Baking
-makes the machine the same every time and lets it boot with no network at all.
+makes the machine the same every time and lets it boot with no network at all. Decided by
+Sett (Q9, changelog phase 4).
 
-*Cost:* `libguestfs-tools` on the host (sudo, Sett runs `task setup`), and a few minutes per
-build. Decided by Sett (Q9, changelog phase 4).
+**Changed while building (#83):** libguestfs runs in a container (`Dockerfile`,
+`setternet-guestfs`, its Debian base pinned by digest) instead of `libguestfs-tools` on the
+host. Ubuntu keeps `/boot/vmlinuz-*` at 0600, and libguestfs needs a readable kernel for its
+appliance: on the host that meant sudo and loosening `/boot` (`dpkg-statoverride`); the
+container brings its own kernel and needs only `/dev/kvm` and Docker, like the OpenWrt Image
+Builder. The image is still baked on the host, as Q9 decided; `task setup` gains nothing.
 
 ### The image is checked against a pinned checksum
 
@@ -52,7 +57,7 @@ server, so whoever can swap the image can swap the list.
 
 `task lab:secrets` generates `secrets/services_host_ed25519` (0600) and writes its public
 half into `secrets/known_hosts` for `10.88.0.20`. cloud-init installs the pair
-(`ssh_keys`) and deletes the keys sshd would have generated. The first `ssh run services`
+(`ssh_keys`); the image's own keys were removed by the bake and none are generated. The first `ssh run services`
 finds a pinned key, so there is no moment when a stranger's key could be accepted.
 
 *Not taken:* `ssh trust services` on first contact, as for the OpenWrt machines. It works,
