@@ -71,7 +71,13 @@ class Result:
 def targets(root: Path) -> dict[str, Target]:
     """The lab's machines, from its settings (the gateway's address is LAB_WAN_IP)."""
     gateway = config.get(root, "LAB_WAN_IP", "192.168.150.2")
-    return {"gateway": Target(gateway), "client": Target("10.88.0.50", jump="gateway")}
+    services = config.get(root, "LAB_SERVICES_IP", "10.88.0.20")
+    return {
+        "gateway": Target(gateway),
+        "client": Target("10.88.0.50", jump="gateway"),
+        # its host key is pinned by task lab:secrets before it boots (add-services-vm)
+        "services": Target(services, jump="gateway", user="lab"),
+    }
 
 
 def _known_name(target: Target) -> str:

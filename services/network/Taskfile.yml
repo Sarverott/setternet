@@ -19,10 +19,10 @@ tasks:
     cmds: [docker compose down]
 
   net-check:
-    desc: 'the kill-switch, checked from lab-client: the peer through wg0 only, nothing at all with wg0 down'
-    cmds: [./net-check.sh]
+    desc: 'the kill-switch, checked from lab-client (or task lab:net-check -- services): the peer through wg0 only, nothing at all with wg0 down'
+    cmds: ['./net-check.sh {{.CLI_ARGS}}']
 
   ssh:
-    desc: 'into a machine of the lab, e.g. task lab:ssh -- gateway, task lab:ssh -- client uname -a'
+    desc: 'into a machine of the lab, e.g. task lab:ssh -- gateway, task lab:ssh -- client uname -a, task lab:ssh -- services'
     interactive: true
     cmds: ['./lab-ssh.sh {{.CLI_ARGS}}']

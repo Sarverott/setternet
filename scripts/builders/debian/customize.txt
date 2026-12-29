@@ -1,0 +1,46 @@
+# What lab-services is, baked into the Debian 13 cloud image before its first boot
+# (virt-customize --commands-from-file; build.sh runs it in the setternet-guestfs container).
+# Nothing here depends on a setting: the address and the keys come with cloud-init's seed
+# (seed/, filled by seiaic-techlab). The machine needs no network to become what it is.
+#
+# copy-in keeps the owner the file has on the host (uid 1000 there, which is lab here):
+# every copied file is given to root right after, or lab could edit sshd's or the
+# firewall's configuration without sudo. tests/test_services_vm.py checks each copy-in.
+
+# the packages: rootless Podman and what it needs, the firewall, ping for lab:net-check
+update
+install podman,uidmap,slirp4netns,passt,catatonit,nftables,iputils-ping,sudo
+
+# lab: the admin, reached with the lab's key only (cloud-init adds it); may sudo
+run-command useradd --create-home --uid 1000 --shell /bin/bash --groups sudo lab
+run-command passwd --lock lab
+copy-in files/sudoers-lab:/etc/sudoers.d
+run-command mv /etc/sudoers.d/sudoers-lab /etc/sudoers.d/lab && chown root:root /etc/sudoers.d/lab && chmod 0440 /etc/sudoers.d/lab
+
+# svc: runs the containers, rootless; no sudo, no login, its services start at boot (linger)
+run-command useradd --create-home --uid 1001 --shell /usr/sbin/nologin svc
+run-command passwd --lock svc
+run-command usermod --add-subuids 100000-165535 --add-subgids 100000-165535 svc
+run-command mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/svc
+run-command mkdir -p /srv/lab && chown svc:svc /srv/lab && chmod 0750 /srv/lab
+
+# sshd: keys only, no root, no passwords (files/sshd-lab.conf)
+copy-in files/sshd-lab.conf:/etc/ssh/sshd_config.d
+run-command mv /etc/ssh/sshd_config.d/sshd-lab.conf /etc/ssh/sshd_config.d/10-lab.conf && chown root:root /etc/ssh/sshd_config.d/10-lab.conf && chmod 0644 /etc/ssh/sshd_config.d/10-lab.conf
+
+# the firewall: input dropped but SSH from the gateway (files/nftables.conf)
+copy-in files/nftables.conf:/etc
+run-command chown root:root /etc/nftables.conf && chmod 0755 /etc/nftables.conf
+run-command systemctl enable nftables.service
+
+# the resolver asks the gateway and answers nobody (files/resolved-lab.conf)
+mkdir /etc/systemd/resolved.conf.d
+copy-in files/resolved-lab.conf:/etc/systemd/resolved.conf.d
+run-command mv /etc/systemd/resolved.conf.d/resolved-lab.conf /etc/systemd/resolved.conf.d/90-lab.conf && chown root:root /etc/systemd/resolved.conf.d/90-lab.conf && chmod 0644 /etc/systemd/resolved.conf.d/90-lab.conf
+
+# the services of later changes bind 80 and 443 as svc (add-lab-ingress)
+copy-in files/sysctl-lab.conf:/etc/sysctl.d
+run-command mv /etc/sysctl.d/sysctl-lab.conf /etc/sysctl.d/90-lab.conf && chown root:root /etc/sysctl.d/90-lab.conf && chmod 0644 /etc/sysctl.d/90-lab.conf
+
+# the image's own SSH host keys are removed: cloud-init installs the one made by the lab
+run-command rm -f /etc/ssh/ssh_host_*

@@ -63,6 +63,7 @@ What this shape does *not* protect yet: [security.md](security.md).
 | the first boot that applies them, the same for both | `scripts/builders/openwrt/first-boot.sh` |
 | the values checked and filled in | `src/seiaic-techlab/seiaic_techlab/builders.py` |
 | how images are built | `scripts/builders/openwrt/build.sh` |
+| lab-services (image, seed, machine) | `scripts/builders/debian/`, `services/services-vm/main.tf` |
 | the test peer | `services/network/compose.yml` |
 | the tasks | `services/Taskfile.yml`, `services/network/Taskfile.yml` |
 

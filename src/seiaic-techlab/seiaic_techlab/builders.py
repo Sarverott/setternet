@@ -1,4 +1,8 @@
-"""The files of an OpenWrt machine's first boot, from the lab's settings, every value checked.
+"""The files the image builders bake in, from the lab's settings, every value checked.
+
+Two builders use it: OpenWrt (the gateway, the client) and Debian (the services VM).
+
+## OpenWrt
 
 OpenWrt has no cloud-init: what a machine is on its first boot is baked into its image by
 the Image Builder (scripts/builders/openwrt/build.sh). The image gets four files:
@@ -14,8 +18,16 @@ LAB_WG_DNS="1.1.1.1'; reboot; '" would have run as root on the gateway's first b
 every value must match a strict form (an address, a network, a port, a key) before it is
 written, nothing is written into a script, and a value that does not fit stops the build.
 
-For your future self: add a placeholder by adding its check to CHECKS and its value to
-`values`; a placeholder without a check is refused by `render`, so none slips through.
+## Debian (the services VM)
+
+The image is baked without any setting (scripts/builders/debian/customize.txt); what is
+particular to the machine comes with cloud-init's NoCloud seed (scripts/builders/debian/seed/):
+its address, the lab's key, its own host key. `seed` fills those templates, each value
+checked and written as a JSON string, which is a quoted YAML scalar: a value cannot add a
+key or a line. `debian_source` checks where the base image comes from and its SHA-512.
+
+For your future self: add a placeholder by adding its check to CHECKS (or SEED_CHECKS) and
+its value to `values` (or `seed`); a placeholder without a check is refused, so none slips through.
 """
 
 from __future__ import annotations
@@ -28,6 +40,8 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+import json
 
 from . import config, console
 from .guard import Refused
@@ -152,6 +166,7 @@ CHECKS: dict[str, Callable[[str], str]] = {
     "WG_ENDPOINT_PORT": lambda v: port(v, "LAB_WG_ENDPOINT"),
     "WG_PRIVATE_KEY": lambda v: wireguard_key(v, "secrets/wg-gateway.key"),
     "WG_PEER_PUBLIC_KEY": lambda v: wireguard_key(v, "the upstream's public key"),
+    "SERVICES_IP": lambda v: lab_address(v, "LAB_SERVICES_IP"),
 }
 
 
@@ -215,6 +230,7 @@ def values(root: Path, role: str, settings: Mapping[str, str]) -> dict[str, str]
             settings.get("LAB_WG_ENDPOINT", "192.168.150.1:51820"))
         found["WG_PRIVATE_KEY"] = _secret(root, "wg-gateway.key")
         found["WG_PEER_PUBLIC_KEY"] = settings.get("LAB_WG_PEER_PUBLIC_KEY") or _secret(root, "wg-peer.pub")
+        found["SERVICES_IP"] = settings.get("LAB_SERVICES_IP", "10.88.0.20")
     return found
 
 
@@ -285,3 +301,113 @@ def write(files_: list[File], into: Path) -> list[Path]:
         # (almanac case ubus-etc-0700); the files holding keys stay 0600
         os.chmod(directory, 0o755)  # nosec B103
     return written
+
+
+# --- Debian: the services VM ---------------------------------------------------------
+
+DEBIAN = Path("scripts/builders/debian")
+LAB_NETWORK = ipaddress.IPv4Network("10.88.0.0/24")
+# addresses of virbr-lab that belong to someone else: the gateway, the bastion, the client
+TAKEN = {"10.88.0.1": "lab-gateway", "10.88.0.10": "lab-bastion", "10.88.0.50": "lab-client"}
+
+
+def lab_address(value: str, kind: str = "LAB_SERVICES_IP") -> str:
+    """An address of virbr-lab for a machine: inside 10.88.0.0/24, not the network's own, not taken."""
+    address = ipaddress.IPv4Address(ipv4(value, kind))
+    if address not in LAB_NETWORK or address in (LAB_NETWORK.network_address, LAB_NETWORK.broadcast_address):
+        raise Refused(f"{kind}: not a machine's address in {LAB_NETWORK}")
+    if value in TAKEN:
+        raise Refused(f"{kind}: {value} is {TAKEN[value]}'s")
+    if 100 <= int(address) - int(LAB_NETWORK.network_address) <= 199:
+        raise Refused(f"{kind}: inside the gateway's DHCP range (.100-.199)")
+    return value
+
+
+# the armour of an OpenSSH private key, assembled so that no scanner takes this file for a key
+ARMOUR = " ".join(("OPENSSH", "PRIVATE", "KEY"))
+BEGIN, END = f"-----BEGIN {ARMOUR}-----", f"-----END {ARMOUR}-----"
+
+
+def openssh_private_key(value: str, kind: str = "SSH private key") -> str:
+    """An unencrypted OpenSSH private key: its armour and base64 lines, nothing else."""
+    lines = value.strip().splitlines()
+    if (len(lines) < 3 or lines[0] != BEGIN
+            or lines[-1] != END
+            or not all(re.fullmatch(r"[A-Za-z0-9+/=]{1,76}", line) for line in lines[1:-1])):
+        raise Refused(f"{kind}: not an OpenSSH private key")
+    return "\n".join(lines) + "\n"
+
+
+def sha512_hex(value: str, kind: str = "LAB_DEBIAN_IMAGE_SHA512") -> str:
+    if not re.fullmatch(r"[0-9a-f]{128}", value):
+        raise Refused(f"{kind}: not 128 lowercase hexadecimal digits")
+    return value
+
+
+def image_url(value: str, kind: str = "LAB_DEBIAN_IMAGE") -> str:
+    """https only, a plain host, a path ending in .qcow2; no query, no credentials."""
+    match = re.fullmatch(r"https://([a-z0-9.-]+)(/[A-Za-z0-9._/-]+\.qcow2)", value)
+    if not match or ".." in match.group(2):
+        raise Refused(f"{kind}: not an https:// URL of a .qcow2 file")
+    host(match.group(1), kind)
+    return value
+
+
+@dataclass(frozen=True)
+class Source:
+    url: str
+    sha512: str
+
+    @property
+    def filename(self) -> str:
+        return self.url.rsplit("/", 1)[1]
+
+
+def _settings(root: Path, environ: Mapping[str, str] | None) -> dict[str, str]:
+    environ = os.environ if environ is None else environ
+    found = {key: value for key, (value, _) in config.load(root, environ).items()}
+    return found | {key: environ[key] for key in environ if key.startswith(("LAB_", "OPENWRT_"))}
+
+
+def debian_source(root: Path, environ: Mapping[str, str] | None = None) -> Source:
+    """Where the services VM's base image comes from, and the SHA-512 it must have."""
+    settings = _settings(root, environ)
+    return Source(image_url(settings.get("LAB_DEBIAN_IMAGE", "")),
+                  sha512_hex(settings.get("LAB_DEBIAN_IMAGE_SHA512", "")))
+
+
+# the seed's placeholders and their checks; each value goes in as a JSON string
+SEED_CHECKS: dict[str, Callable[[str], str]] = {
+    "LAB_SSH_PUBLIC_KEY": lambda v: ssh_public_key(v, "secrets/lab_ed25519.pub"),
+    "HOST_PUBLIC_KEY": lambda v: ssh_public_key(v, "secrets/services_host_ed25519.pub"),
+    "HOST_PRIVATE_KEY": lambda v: openssh_private_key(v, "secrets/services_host_ed25519"),
+    "SERVICES_CIDR": lambda v: lab_address(v.removesuffix("/24")) + "/24",
+}
+
+
+def render_yaml(template: str, values: Mapping[str, str]) -> str:
+    """The template with every @NAME@ replaced by its checked value as a JSON string."""
+    text = template
+    for name in sorted(set(PLACEHOLDER.findall(template))):
+        if name not in SEED_CHECKS:
+            raise Refused(f"@{name}@: no check for this placeholder")
+        if name not in values:
+            raise Refused(f"@{name}@: no value")
+        text = text.replace(f"@{name}@", json.dumps(SEED_CHECKS[name](values[name])))
+    return text
+
+
+def seed(root: Path, environ: Mapping[str, str] | None = None) -> list[File]:
+    """The services VM's NoCloud seed: user-data, meta-data, network-config."""
+    settings = _settings(root, environ)
+    address = lab_address(settings.get("LAB_SERVICES_IP", "10.88.0.20"))
+    values_ = {
+        "LAB_SSH_PUBLIC_KEY": _secret(root, "lab_ed25519.pub"),
+        "HOST_PUBLIC_KEY": _secret(root, "services_host_ed25519.pub"),
+        "HOST_PRIVATE_KEY": _secret(root, "services_host_ed25519"),
+        "SERVICES_CIDR": address + "/24",
+    }
+    out = []
+    for name in ("user-data", "meta-data", "network-config"):
+        out.append(File(name, render_yaml((root / DEBIAN / "seed" / name).read_text(), values_), 0o600))
+    return out

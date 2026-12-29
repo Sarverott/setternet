@@ -18,13 +18,15 @@ vars:
 
 tasks:
   secrets:
-    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer), only those missing; .env from .env.example when missing
+    run: once
+    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer, lab-services' host key pinned), only those missing; .env from .env.example when missing
     cmds:
       - '{{.TECHLAB}} config init'
       - ../scripts/setup/lab-secrets.sh
 
   settings:
     internal: true
+    run: once
     # the effective settings (shell, .env, .env.example) in a file the images watch: a mode set
     # only in the shell (LAB_CONSOLE_MODE=password task lab:up) must make new images too
     cmds: ['{{.TECHLAB}} config stamp ../data/images/.settings']
@@ -44,9 +46,22 @@ tasks:
       - ../scripts/builders/openwrt/build.sh gateway
       - ../scripts/builders/openwrt/build.sh client
 
+  images:services:
+    desc: lab-services' image (Debian 13, its SHA-512 checked, baked by virt-customize in a container) and its cloud-init seed, when their inputs changed
+    deps: [secrets, settings]
+    sources:
+      - ../scripts/builders/debian/**/*
+      - ../secrets/*
+      - ../data/images/.settings
+      - ../src/seiaic-techlab/**/*.py
+    generates:
+      - ../data/images/debian-services.qcow2
+      - ../data/images/services-seed.iso
+    cmds: [../scripts/builders/debian/build.sh]
+
   up:
     desc: 'the lab on this host: images, then OpenTofu (networks, pool, VMs in qemu:///system); a new image means new machines'
-    deps: [images]
+    deps: [images, 'images:services']
     cmds:
       - tofu init -input=false > /dev/null
       - tofu apply -auto-approve -input=false {{.TOFU_VARS}}

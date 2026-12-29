@@ -46,6 +46,11 @@ Word for word from ORDERS.md (committed on `dev/Sarverott`, #71):
 **Decision:** the image is baked on the host with `virt-customize`; `libguestfs-tools`
 joins `task setup` (Sett runs it, sudo). Change `add-services-vm` as planned.
 
+**Changed while building (#83):** libguestfs runs in a container on the host instead of
+`libguestfs-tools` in `task setup`: Ubuntu's kernels are 0600 and libguestfs needs to read
+one, so the host way needed sudo and a looser `/boot`; the container brings its own kernel.
+Still baked on the host, as decided.
+
 ### Q10. The corporate AI upstream
 
 **Decision:** the AI gateway serves models from four kinds of upstream: OpenAI-compatible,

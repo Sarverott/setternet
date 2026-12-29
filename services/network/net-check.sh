@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The "done when" of phase 1 (#10), checked from lab-client (the stand-in for the dev VM):
+# The "done when" of phase 1 (#10), checked from a machine behind the gateway:
+#   ./net-check.sh [client|services]    lab-client by default (the stand-in for the dev VM)
 #   with the tunnel up   it reaches the peer in the tunnel, and nothing outside it
 #   with wg0 down        it reaches nothing at all: the kill-switch
 # Needs the lab up (task lab:up) and the upstream: the local test peer (task lab:peer), or a
@@ -7,6 +8,8 @@
 set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 ssh_to() { "$here/lab-ssh.sh" "$@"; }
+from="${1:-client}"
+case "$from" in client | services) ;; *) echo "net-check from client or services, not $from" >&2; exit 2 ;; esac
 probe="${LAB_WG_PROBE:-10.200.0.1}"
 outside=("${LAB_WAN_GATEWAY:-192.168.150.1}" 1.1.1.1)
 failed=0
@@ -18,7 +21,7 @@ expect() { # expect reach|block <address> <why>
 	[ "$1" = reach ] && tries=5
 	got=block
 	for _ in $(seq 1 "$tries"); do
-		if ssh_to client "ping -c 2 -W 2 $2 > /dev/null 2>&1"; then got=reach; break; fi
+		if ssh_to "$from" "ping -c 2 -W 2 $2 > /dev/null 2>&1"; then got=reach; break; fi
 	done
 	if [ "$got" = "$1" ]; then
 		printf '  ok    %-6s %-15s %s\n' "$1" "$2" "$3"
@@ -38,7 +41,8 @@ wait_for() {
 	return 1
 }
 wait_for gateway || { echo "lab-gateway does not answer: task lab:up" >&2; exit 1; }
-wait_for client || { echo "lab-client does not answer (with_client = false?)" >&2; exit 1; }
+wait_for "$from" || { echo "lab-$from does not answer (task lab:up)" >&2; exit 1; }
+echo "from lab-$from"
 
 echo "tunnel up"
 expect reach "$probe" "through wg0"
