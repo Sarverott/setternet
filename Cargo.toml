@@ -3,7 +3,7 @@
 # The version is commitizen's to change, with every other file that holds one (task version).
 [package]
 name = "setternet"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "The core of setternet, in Rust and C"
 license = "MIT"
