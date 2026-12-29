@@ -36,7 +36,7 @@ mirror would leave a half-made machine, and two builds a week apart would differ
 makes the machine the same every time and lets it boot with no network at all.
 
 *Cost:* `libguestfs-tools` on the host (sudo, Sett runs `task setup`), and a few minutes per
-build. Asked in BRAINSTORM Q9.
+build. Decided by Sett (Q9, changelog phase 4).
 
 ### The image is checked against a pinned checksum
 
