@@ -11,7 +11,10 @@ The rules, and why:
   use StrictHostKeyChecking=no; this replaces them for the control plane.)
 - **Argument lists**, each argument quoted for the remote shell (`guard.remote_command`).
 - **Bounded**: a timeout and a cap on the output of every call.
-- **A jump through the gateway** for machines on virbr-lab (the host has no address there).
+- **A jump through the bastion** for machines on virbr-lab (the host has no address there;
+  add-bastion). The host reaches lab-bastion directly on virbr-ctl (10.77.0.10), its key
+  pinned before it booted; the lab's machines take SSH from the bastion's address only. The
+  gateway is also reached over virbr-wan, from the host only: the way in when the bastion is down.
 
 paramiko is the `ssh` extra; it is imported inside the functions that need it.
 """
@@ -68,15 +71,20 @@ class Result:
     truncated: bool
 
 
+BASTION = "10.77.0.10"
+
+
 def targets(root: Path) -> dict[str, Target]:
     """The lab's machines, from its settings (the gateway's address is LAB_WAN_IP)."""
     gateway = config.get(root, "LAB_WAN_IP", "192.168.150.2")
     services = config.get(root, "LAB_SERVICES_IP", "10.88.0.20")
     return {
+        # on virbr-ctl, which only the host and the bastion share; its key pinned before it
+        # boots (task lab:secrets), as lab-services' is
+        "bastion": Target(BASTION, user="lab"),
         "gateway": Target(gateway),
-        "client": Target("10.88.0.50", jump="gateway"),
-        # its host key is pinned by task lab:secrets before it boots (add-services-vm)
-        "services": Target(services, jump="gateway", user="lab"),
+        "client": Target("10.88.0.50", jump="bastion"),
+        "services": Target(services, jump="bastion", user="lab"),
     }
 
 

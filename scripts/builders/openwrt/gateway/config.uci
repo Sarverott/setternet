@@ -48,6 +48,10 @@ set dhcp.@dnsmasq[0].local='/lab.internal/'
 add dhcp domain
 set dhcp.@domain[-1].name='services.lab.internal'
 set dhcp.@domain[-1].ip='@SERVICES_IP@'
+# lab-bastion: bastion.lab.internal (add-bastion)
+add dhcp domain
+set dhcp.@domain[-1].name='bastion.lab.internal'
+set dhcp.@domain[-1].ip='10.88.0.10'
 
 add firewall zone
 set firewall.@zone[-1].name='vpn'
@@ -70,6 +74,23 @@ set firewall.@rule[-1].src_ip='@WAN_GATEWAY@'
 set firewall.@rule[-1].proto='tcp'
 set firewall.@rule[-1].dest_port='22'
 set firewall.@rule[-1].target='ACCEPT'
+
+# SSH on the lan from lab-bastion only (add-bastion); the lan zone accepts the rest
+add firewall rule
+set firewall.@rule[-1].name='Drop-SSH-from-lan-but-bastion'
+set firewall.@rule[-1].src='lan'
+set firewall.@rule[-1].src_ip='!10.88.0.10'
+set firewall.@rule[-1].proto='tcp'
+set firewall.@rule[-1].dest_port='22'
+set firewall.@rule[-1].target='DROP'
+
+# logs to lab-bastion over TCP, filed there by this machine's address; time from it too
+set system.@system[0].log_ip='10.88.0.10'
+set system.@system[0].log_port='514'
+set system.@system[0].log_proto='tcp'
+delete system.ntp.server
+add_list system.ntp.server='10.88.0.10'
+set system.ntp.enable_server='0'
 
 set dropbear.@dropbear[0].PasswordAuth='off'
 set dropbear.@dropbear[0].RootPasswordAuth='off'
