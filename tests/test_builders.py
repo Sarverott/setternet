@@ -40,7 +40,8 @@ def test_gateway_files_have_every_value_and_no_placeholder(lab):
     files = by_path(builders.files(lab, "gateway", environ={}))
     assert set(files) == {"etc/uci-defaults/99-setternet", "etc/setternet/config.uci", "etc/dropbear/authorized_keys"}
     batch = files["etc/setternet/config.uci"].text
-    assert "@" not in batch.replace("@system", "").replace("@dnsmasq", "").replace("@wireguard_wg0", "").replace("@zone", "").replace("@forwarding", "").replace("@rule", "").replace("@dropbear", "")
+    assert not builders.PLACEHOLDER.search(batch)
+    assert "set dhcp.@domain[-1].ip='10.88.0.20'" in batch
     assert "set network.wan.ipaddr='192.168.150.2'" in batch
     assert f"set network.wg0.private_key='{wg_key(1)}'" in batch
     assert "add_list network.@wireguard_wg0[-1].allowed_ips='10.200.0.0/24'" in batch
