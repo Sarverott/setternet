@@ -1,13 +1,16 @@
-#!/bin/sh
-# lab-gateway, first boot: run once by OpenWrt from /etc/uci-defaults/ and then deleted.
-# The placeholders between at-signs are filled in by ../build.sh from the lab's settings and secrets.
+# lab-gateway's settings: a uci batch, applied once by ../first-boot.sh on the first boot.
+#
+# seiaic-techlab fills the placeholders between at-signs with the lab's settings and keys,
+# each checked against a strict form first (an address, a network, a port, a key), and
+# appends the lines that depend on lists or options (the peer's allowed networks, the
+# upstream's DNS, the console's login): src/seiaic-techlab/seiaic_techlab/builders.py.
+# Comment lines and blank lines are dropped before the batch goes into the image.
 #
 #   eth0  lan  10.88.0.1/24     virbr-lab, the lab behind the gateway; DHCP, DNS *.lab.internal
-#   eth1  wan  @WAN_IP@/24    virbr-wan, the host's NAT; nothing of the lab goes out here
+#   eth1  wan  @WAN_IP@/24      virbr-wan, the host's NAT; nothing of the lab goes out here
 #   wg0   vpn  @WG_ADDRESS@     the only way out for the lab: the kill-switch is that lan
 #                               forwards to vpn and never to wan, so no tunnel, no traffic
 
-uci -q batch << 'UCI'
 set system.@system[0].hostname='lab-gateway'
 
 set network.lan.proto='static'
@@ -65,21 +68,3 @@ set firewall.@rule[-1].target='ACCEPT'
 
 set dropbear.@dropbear[0].PasswordAuth='off'
 set dropbear.@dropbear[0].RootPasswordAuth='off'
-UCI
-
-# the peer's allowed networks, one list entry each (comma-separated in the settings)
-for net in $(echo '@WG_ALLOWED_IPS@' | tr ',' ' '); do
-	uci add_list network.@wireguard_wg0[-1].allowed_ips="$net"
-done
-# the upstream's DNS, when given: then the lab's names are asked through the tunnel only
-if [ -n '@WG_DNS@' ]; then
-	uci set dhcp.@dnsmasq[0].noresolv='1'
-	uci add_list dhcp.@dnsmasq[0].server='@WG_DNS@'
-fi
-uci commit
-
-@CONSOLE_FIRST_BOOT@
-
-printf '%s\n' '@SSH_PUBLIC_KEY@' > /etc/dropbear/authorized_keys
-chmod 0600 /etc/dropbear/authorized_keys
-exit 0

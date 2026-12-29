@@ -52,6 +52,12 @@ with and how a session goes: `../Sarverott/AGENTS.md` and `../Sarverott/docs/age
    `.github/workflows/bump.yml` on events (Q7): PATCH per pull request merged
    into `development`, MINOR on `master`, MAJOR per closed milestone. Never
    bump by hand on a member's branch.
+8. **Scripts live in `scripts/`, never inside YAML** (#80). A Taskfile's `cmds` and a
+   workflow's `run` call one script each (`scripts/<group>/<name>.sh`, the workflows' in
+   `scripts/ci/`); values reach a script through the environment or as arguments, never
+   pasted into its text (`${{ ... }}` inside `run:` is refused). Configuration a builder uses
+   sits beside its script (`scripts/builders/<image>/`), and settings go into it only through
+   `seiaic-techlab`, checked. `tests/test_inline_scripts.py` enforces the first part.
 
 ## Questions and plans
 
@@ -119,8 +125,10 @@ scripts/           instal.sh (the setup wizard, .env defaults) and what it runs:
   setup/           dependencies, common tools, network config, .env read/write
   procedures/      common protocols and tasks (Python)
   builders/        one folder per image, binary, container or VM to build
-    openwrt/       build.sh + gateway/, client/ first boots: OpenWrt images via Image Builder (Docker)
-  devtools/        flow.py: the way from issue to branch to pull request; branch and version checks
+    openwrt/       build.sh, first-boot.sh, <role>/config.uci: OpenWrt images via Image Builder (Docker)
+  ci/              the GitHub workflows' steps (the YAML only calls them; values by environment)
+  devtools/        flow.py: the way from issue to branch to pull request; branch and version checks;
+                   anatomy.sh, scrapnote.sh (the Taskfiles' steps)
 services/          the lab as code: main.tf (OpenTofu root), Taskfile.yml (lab:), compose.yml
   network/         phase 1: pool, virbr-wan/-lab/-mgmt, lab-gateway, lab-client (main.tf);
                    the test peer (compose.yml), net-check.sh, lab-ssh.sh

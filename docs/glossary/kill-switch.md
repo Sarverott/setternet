@@ -6,4 +6,4 @@ Here it is not a script that watches the tunnel: lab-gateway forwards its LAN on
 
 **Related:** [armored-pipe](armored-pipe.md), [lab-gateway](lab-gateway.md)
 
-**Where:** scripts/builders/openwrt/gateway/uci-defaults.sh; docs/lab/architecture.md
+**Where:** scripts/builders/openwrt/gateway/config.uci; docs/lab/architecture.md

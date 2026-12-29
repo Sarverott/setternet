@@ -30,7 +30,7 @@ Installing or configuring Ollama on the host (the member's); other services of t
 
 ## Impact
 
-The gateway's firewall (`uci-defaults.sh`), the AI gateway's upstream list, `.env.example`,
+The gateway's firewall (`config.uci`), the AI gateway's upstream list, `.env.example`,
 tests and red-team samples, `docs/lab/ai-gateway.md`.
 
 Threats it stands against: the lab reaching other services of the host, other lab machines
