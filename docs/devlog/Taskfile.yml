@@ -10,11 +10,10 @@ vars:
 tasks:
   scrapnote:
     desc: 'Start a scrapnote named by the current moment, e.g. task devlog:scrapnote -- "external machine"'
-    cmds:
-      - |
-        UNIXUSAT=$(node -e 'console.log(Date.now())')
-        printf '# %s\n\n> UNIXUSAT=%s\n\n' "{{.CLI_ARGS | default "scrapnote"}}" "$UNIXUSAT" > "scrapnote-$UNIXUSAT.md"
-        echo "scrapnote-$UNIXUSAT.md"
+    # the title goes in through the environment, so quotes or $(...) in it stay text
+    env:
+      TITLE: '{{if .CLI_ARGS_LIST}}{{join " " .CLI_ARGS_LIST}}{{else}}scrapnote{{end}}'
+    cmds: ['../../scripts/devtools/scrapnote.sh']
 
   state:
     desc: 'Write STATE.md - phases of TODO.md, open questions, waiting orders (the bos command of the BOS core; BOS="node <core>/src/cli.ts" uses a local checkout)'
