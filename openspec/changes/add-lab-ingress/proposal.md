@@ -38,7 +38,7 @@ beyond each service's own login.
 ## Impact
 
 `services/containers/quadlet/`, `services/containers/traefik/`, `scripts/lab-secrets.sh` (the CA),
-the gateway's `uci-defaults.sh`, `seiaic_techlab/containers.py`, `.env.example`,
+the gateway's `config.uci`, `seiaic_techlab/containers.py`, `.env.example`,
 tests and red-team samples, `docs/lab/ingress.md`, glossary pages (lab CA, Quadlet).
 
 Threats it stands against: a CA that could sign for the internet, a door reachable from

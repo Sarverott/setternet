@@ -17,13 +17,7 @@ tasks:
 
   check:
     desc: what the lab needs on this host, and whether it is there (changes nothing)
-    cmds:
-      # both are always shown; it fails when either misses something
-      - |
-        status=0
-        ./install-opentofu.sh --check || status=1
-        ./install-libvirt.sh --check || status=1
-        exit $status
+    cmds: [./check.sh]
 
   install:opentofu:
     internal: true

@@ -41,68 +41,34 @@ jobs:
       pull-requests: write
     outputs:
       tag: ${{ steps.bump.outputs.tag }}
+    # which number moves, on which branch: decided by expressions, no script
+    env:
+      BRANCH: >-
+        ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref
+        || (github.event_name == 'milestone' && 'development' || inputs.branch) }}
+      INCREMENT: >-
+        ${{ github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'master' && 'MINOR' || 'PATCH')
+        || (github.event_name == 'milestone' && 'MAJOR' || inputs.increment) }}
+    # the steps' scripts are in scripts/ci/; values reach them through the environment only
     steps:
-      - id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.ref }}
-          INPUT_INCREMENT: ${{ inputs.increment }}
-          INPUT_BRANCH: ${{ inputs.branch }}
-        run: |
-          case "$EVENT" in
-            pull_request) branch="$BASE"; if [ "$BASE" = master ]; then increment=MINOR; else increment=PATCH; fi ;;
-            milestone) branch=development; increment=MAJOR ;;
-            workflow_dispatch) branch="$INPUT_BRANCH"; increment="$INPUT_INCREMENT" ;;
-          esac
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          echo "increment=$increment" >> "$GITHUB_OUTPUT"
-          echo "$increment on $branch"
-
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.plan.outputs.branch }}
+          ref: ${{ env.BRANCH }}
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
-      - name: who commits
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
       - id: bump
-        env:
-          INCREMENT: ${{ steps.plan.outputs.increment }}
-        run: |
-          uv run --frozen cz bump --yes --increment "$INCREMENT"
-          uv run --frozen python scripts/devtools/flow.py check-versions
-          echo "tag=v$(uv run --frozen cz version --project)" >> "$GITHUB_OUTPUT"
-
+        run: scripts/ci/bump.sh
       - name: push the bump, its tag, and releasing
         env:
-          BRANCH: ${{ steps.plan.outputs.branch }}
           TAG: ${{ steps.bump.outputs.tag }}
-        run: |
-          git push origin "HEAD:$BRANCH" "$TAG"
-          git push origin "HEAD:releasing" \
-            || echo "::warning::releasing has commits the bump does not; the release is made from $TAG anyway"
-
+        run: scripts/ci/push-bump.sh
       - name: master back into development
-        if: steps.plan.outputs.branch == 'master'
+        if: env.BRANCH == 'master'
         env:
           TAG: ${{ steps.bump.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git fetch origin development
-          git switch -c back-into-development origin/development
-          if git merge --no-ff master -m "chore(merge): master $TAG back into development"; then
-            git push origin HEAD:development
-          else
-            # the versions conflict when development moved meanwhile: a person settles it
-            git merge --abort
-            gh pr create --base development --head master \
-              --title "chore(merge): master $TAG back into development" \
-              --body "development moved while $TAG was made; the versions conflict. Keep $TAG's numbers."
-          fi
+        run: scripts/ci/back-into-development.sh
 
   release:
     needs: bump

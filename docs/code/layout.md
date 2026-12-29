@@ -14,7 +14,8 @@ Python cannot import a name with a hyphen, so `src/seiaic-techlab/` holds the pa
 | Module | Command | Extra | Page |
 | ------ | ------- | ----- | ---- |
 | `config.py` | `seiaic-techlab config show\|get\|init\|stamp` | none | this page |
-| `console.py` | `seiaic-techlab console mode\|first-boot\|password\|connect` | none | [lab/security.md](../lab/security.md) |
+| `console.py` | `seiaic-techlab console mode\|password\|connect` | none | [lab/security.md](../lab/security.md) |
+| `builders.py` | `seiaic-techlab build openwrt <role> --into <dir>` | none | [lab/gateway.md](../lab/gateway.md) |
 | `guard.py` | (used by every module) | none | [blue-team.md](blue-team.md) |
 | `remote.py` | `seiaic-techlab ssh run\|trust\|forget\|fingerprint` | `ssh` (paramiko) | [remote-commands.md](remote-commands.md) |
 | `api.py` | `seiaic-techlab api serve\|token\|openapi` | `api` (FastAPI, uvicorn) | [lab-api.md](lab-api.md) |

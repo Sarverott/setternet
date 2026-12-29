@@ -58,8 +58,10 @@ What this shape does *not* protect yet: [security.md](security.md).
 | What | File |
 | ---- | ---- |
 | networks, pool, VMs | `services/network/main.tf` (OpenTofu, provider `dmacvicar/libvirt` 0.9.9) |
-| the gateway's first boot (zones, wg0, DHCP, DNS) | `scripts/builders/openwrt/gateway/uci-defaults.sh` |
-| the client's first boot | `scripts/builders/openwrt/client/uci-defaults.sh` |
+| the gateway's settings (zones, wg0, DHCP, DNS) | `scripts/builders/openwrt/gateway/config.uci` |
+| the client's settings | `scripts/builders/openwrt/client/config.uci` |
+| the first boot that applies them, the same for both | `scripts/builders/openwrt/first-boot.sh` |
+| the values checked and filled in | `src/seiaic-techlab/seiaic_techlab/builders.py` |
 | how images are built | `scripts/builders/openwrt/build.sh` |
 | the test peer | `services/network/compose.yml` |
 | the tasks | `services/Taskfile.yml`, `services/network/Taskfile.yml` |

@@ -154,14 +154,7 @@ tasks:
   anatomy:
     desc: the parts of the standard BOS anatomy this project lacks (fails when one is missing)
     silent: true
-    cmds:
-      - |
-        missing=0
-        for part in {{.ANATOMY}}; do
-          [ -e "$part" ] || { echo "missing: $part"; missing=1; }
-        done
-        [ "$missing" = 0 ] && echo "anatomy complete"
-        exit $missing
+    cmds: ['scripts/devtools/anatomy.sh {{.ANATOMY}}']
 
   test:
     desc: the tests (pytest)

@@ -73,23 +73,6 @@ def shadow_hash(password: str) -> str:
     return digest
 
 
-def first_boot(mode: str, digest: str | None = None) -> str:
-    """The lines of a guest's uci-defaults (its first boot) that set up its console."""
-    if mode_of(mode) == "ssh":
-        return (
-            "# the serial console (LAB_CONSOLE_MODE=ssh): no password, but no TCP listener either;\n"
-            "# only libvirt opens it (virsh console), on this host or through SSH (qemu+ssh://)"
-        )
-    if not digest:
-        raise ValueError("password mode needs the password's hash")
-    return (
-        "# the serial console (LAB_CONSOLE_MODE=password) asks for root's password; only its hash is here\n"
-        "uci set system.@system[0].ttylogin='1'\n"
-        "uci commit system\n"
-        f"sed -i 's|^root:[^:]*:|root:{digest}:|' /etc/shadow"
-    )
-
-
 def connect_command(mode: str, guest: str, uri: str = "qemu:///system") -> list[str]:
     """The command that opens a guest's console in this mode."""
     if guest not in GUESTS:

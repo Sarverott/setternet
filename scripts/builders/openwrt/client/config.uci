@@ -1,10 +1,10 @@
-#!/bin/sh
-# lab-client, first boot: a throwaway guest on virbr-lab that stands in for the dev VM
-# while the gateway is tested (task lab:net-check). The placeholders between at-signs are filled in by ../build.sh.
+# lab-client's settings: a uci batch, applied once by ../first-boot.sh on the first boot.
+# A throwaway guest on virbr-lab that stands in for the dev VM while the gateway is tested
+# (task lab:net-check). It holds no placeholder; seiaic-techlab appends the console's line
+# in console mode password (src/seiaic-techlab/seiaic_techlab/builders.py).
 #
 #   eth0  lan  10.88.0.50/24, its only way out is lab-gateway (10.88.0.1)
 
-uci -q batch << 'UCI'
 set system.@system[0].hostname='lab-client'
 
 set network.lan.proto='static'
@@ -21,11 +21,3 @@ set dhcp.lan.ignore='1'
 
 set dropbear.@dropbear[0].PasswordAuth='off'
 set dropbear.@dropbear[0].RootPasswordAuth='off'
-UCI
-uci commit
-
-@CONSOLE_FIRST_BOOT@
-
-printf '%s\n' '@SSH_PUBLIC_KEY@' > /etc/dropbear/authorized_keys
-chmod 0600 /etc/dropbear/authorized_keys
-exit 0
