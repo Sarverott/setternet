@@ -1,6 +1,7 @@
 """The files the image builders bake in, from the lab's settings, every value checked.
 
-Two builders use it: OpenWrt (the gateway, the client) and Debian (the services VM).
+Three builders use it: OpenWrt (the gateway, the client), Debian (the services VM) and
+Alpine (the bastion).
 
 ## OpenWrt
 
@@ -10,7 +11,7 @@ the Image Builder (scripts/builders/openwrt/build.sh). The image gets four files
     /etc/uci-defaults/99-setternet   first-boot.sh: the same for every role, holds no value
     /etc/setternet/config.uci        the role's settings as a uci batch (<role>/config.uci,
                                      its @NAME@ placeholders filled here with checked values)
-    /etc/setternet/root.hash         root's password hash (console mode password only)
+    /etc/setternet/root.hash         root's password hash (console modes password and bastion)
     /etc/dropbear/authorized_keys    the lab's SSH key
 
 Why not a shell script with the values pasted in (the first way, #80): a setting such as
@@ -25,6 +26,12 @@ particular to the machine comes with cloud-init's NoCloud seed (scripts/builders
 its address, the lab's key, its own host key. `seed` fills those templates, each value
 checked and written as a JSON string, which is a quoted YAML scalar: a value cannot add a
 key or a line. `debian_source` checks where the base image comes from and its SHA-512.
+
+## Alpine (the bastion)
+
+As for Debian: the image is baked without any setting (scripts/builders/alpine/customize.txt),
+the seed (scripts/builders/alpine/seed/) brings the lab's key, the bastion's host key and its
+NTP upstream, each checked (BASTION_CHECKS). Its addresses are the lab's own, not settings.
 
 For your future self: add a placeholder by adding its check to CHECKS (or SEED_CHECKS) and
 its value to `values` (or `seed`); a placeholder without a check is refused, so none slips through.
@@ -251,7 +258,7 @@ def extra_lines(role: str, settings: Mapping[str, str], mode: str) -> list[str]:
                 raise Refused("LAB_WG_DNS: not an IP address") from None
             lines.append(uci_line("set", "dhcp.@dnsmasq[0].noresolv", "1"))
             lines.append(uci_line("add_list", "dhcp.@dnsmasq[0].server", dns))
-    if console.mode_of(mode) == "password":
+    if console.mode_of(mode) in console.WITH_PASSWORD:
         # the serial console asks for root's password (its hash goes in root.hash)
         lines.append(uci_line("set", "system.@system[0].ttylogin", "1"))
     return lines
@@ -275,9 +282,9 @@ def files(root: Path, role: str, environ: Mapping[str, str] | None = None,
         File("etc/setternet/config.uci", batch, 0o600),
         File("etc/dropbear/authorized_keys", ssh_public_key(_secret(root, "lab_ed25519.pub")) + "\n", 0o600),
     ]
-    if mode == "password":
+    if mode in console.WITH_PASSWORD:
         if digest is None:
-            raise Refused("console mode password: the password's hash is needed")
+            raise Refused(f"console mode {mode}: the password's hash is needed")
         out.append(File("etc/setternet/root.hash", shadow_hash(digest) + "\n", 0o600))
     return out
 
@@ -369,11 +376,20 @@ def _settings(root: Path, environ: Mapping[str, str] | None) -> dict[str, str]:
     return found | {key: environ[key] for key in environ if key.startswith(("LAB_", "OPENWRT_"))}
 
 
+def _source(root: Path, environ: Mapping[str, str] | None, name: str) -> Source:
+    settings = _settings(root, environ)
+    url, sha = f"LAB_{name}_IMAGE", f"LAB_{name}_IMAGE_SHA512"
+    return Source(image_url(settings.get(url, ""), url), sha512_hex(settings.get(sha, ""), sha))
+
+
 def debian_source(root: Path, environ: Mapping[str, str] | None = None) -> Source:
     """Where the services VM's base image comes from, and the SHA-512 it must have."""
-    settings = _settings(root, environ)
-    return Source(image_url(settings.get("LAB_DEBIAN_IMAGE", "")),
-                  sha512_hex(settings.get("LAB_DEBIAN_IMAGE_SHA512", "")))
+    return _source(root, environ, "DEBIAN")
+
+
+def alpine_source(root: Path, environ: Mapping[str, str] | None = None) -> Source:
+    """Where the bastion's base image comes from, and the SHA-512 it must have."""
+    return _source(root, environ, "ALPINE")
 
 
 # the seed's placeholders and their checks; each value goes in as a JSON string
@@ -385,15 +401,16 @@ SEED_CHECKS: dict[str, Callable[[str], str]] = {
 }
 
 
-def render_yaml(template: str, values: Mapping[str, str]) -> str:
+def render_yaml(template: str, values: Mapping[str, str],
+                checks: Mapping[str, Callable[[str], str]] = SEED_CHECKS) -> str:
     """The template with every @NAME@ replaced by its checked value as a JSON string."""
     text = template
     for name in sorted(set(PLACEHOLDER.findall(template))):
-        if name not in SEED_CHECKS:
+        if name not in checks:
             raise Refused(f"@{name}@: no check for this placeholder")
         if name not in values:
             raise Refused(f"@{name}@: no value")
-        text = text.replace(f"@{name}@", json.dumps(SEED_CHECKS[name](values[name])))
+        text = text.replace(f"@{name}@", json.dumps(checks[name](values[name])))
     return text
 
 
@@ -411,3 +428,39 @@ def seed(root: Path, environ: Mapping[str, str] | None = None) -> list[File]:
     for name in ("user-data", "meta-data", "network-config"):
         out.append(File(name, render_yaml((root / DEBIAN / "seed" / name).read_text(), values_), 0o600))
     return out
+
+
+# --- Alpine: the bastion -------------------------------------------------------------
+
+ALPINE = Path("scripts/builders/alpine")
+
+
+def ntp_source(value: str, kind: str = "LAB_NTP_UPSTREAM") -> str:
+    """chrony's one line for the upstream: `pool <host> iburst`, the host checked."""
+    match = re.fullmatch(r"pool (\S+) iburst\n", value)
+    if not match:
+        raise Refused(f"{kind}: not a pool line")
+    host(match.group(1), kind)
+    return value
+
+
+BASTION_CHECKS: dict[str, Callable[[str], str]] = {
+    "LAB_SSH_PUBLIC_KEY": lambda v: ssh_public_key(v, "secrets/lab_ed25519.pub"),
+    "HOST_PUBLIC_KEY": lambda v: ssh_public_key(v, "secrets/bastion_host_ed25519.pub"),
+    "HOST_PRIVATE_KEY": lambda v: openssh_private_key(v, "secrets/bastion_host_ed25519"),
+    "NTP_SOURCE": ntp_source,
+}
+
+
+def bastion_seed(root: Path, environ: Mapping[str, str] | None = None) -> list[File]:
+    """The bastion's NoCloud seed: user-data, meta-data, network-config."""
+    settings = _settings(root, environ)
+    upstream = settings.get("LAB_NTP_UPSTREAM", "pool.ntp.org").strip()
+    values_ = {
+        "LAB_SSH_PUBLIC_KEY": _secret(root, "lab_ed25519.pub"),
+        "HOST_PUBLIC_KEY": _secret(root, "bastion_host_ed25519.pub"),
+        "HOST_PRIVATE_KEY": _secret(root, "bastion_host_ed25519"),
+        "NTP_SOURCE": f"pool {host(upstream, 'LAB_NTP_UPSTREAM')} iburst\n",
+    }
+    return [File(name, render_yaml((root / ALPINE / "seed" / name).read_text(), values_, BASTION_CHECKS), 0o600)
+            for name in ("user-data", "meta-data", "network-config")]

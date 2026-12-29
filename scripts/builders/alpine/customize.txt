@@ -1,0 +1,64 @@
+# What lab-bastion is, baked into Alpine's cloud image before its first boot
+# (virt-customize --commands-from-file; build.sh runs it in the setternet-guestfs container).
+# Nothing here depends on a setting: its addresses, the lab's key, its own host key and its
+# NTP upstream come with cloud-init's seed (seed/, filled by seiaic-techlab). Like lab-services,
+# it needs no network to become what it is: the lab's own egress is the tunnel only.
+#
+# copy-in keeps the owner the file has on the host (uid 1000 there, which is lab here): every
+# copied file is given to root right after (almanac case copy-in-keeps-host-uid);
+# tests/test_bastion.py checks each copy-in.
+
+# the packages: the router and its services, the dev tools of the minimal dev machine (Q15),
+# socat for the consoles, util-linux's lsblk for cloud-init's disk setup (busybox's lacks
+# --pairs, and the vault and log disks are then never formatted). Installed here, never at run time.
+update
+install rsyslog,nftables,nftables-openrc,socat,lsblk,python3,uv,nodejs,npm,git,github-cli,vim,e2fsprogs
+
+# the image's own user goes: alpine (uid 1000, doas through wheel) is nobody's account here
+run-command userdel --remove alpine
+
+# lab: the admin and the dev user, reached with the lab's key only (cloud-init adds it).
+# Its password is "*", not "!": OpenSSH refuses a key to an account whose password is locked.
+run-command useradd --create-home --uid 1000 --shell /bin/ash lab && usermod -p '*' lab
+# gate: runs the gates (add-ssh-gate, add-web-gate); no login, no doas, no SSH
+run-command useradd --create-home --uid 1001 --shell /sbin/nologin gate && usermod -p '*' gate
+
+# doas: lab only, by name (the image's wheel rule goes, so a group cannot grant it)
+run-command rm -f /etc/doas.d/wheel.conf
+copy-in files/doas-lab.conf:/etc/doas.d
+run-command mv /etc/doas.d/doas-lab.conf /etc/doas.d/lab.conf && chown root:root /etc/doas.d/lab.conf && chmod 0400 /etc/doas.d/lab.conf
+
+# sshd: keys only, lab only; the SSH router (files/sshd-lab.conf)
+copy-in files/sshd-lab.conf:/etc/ssh/sshd_config.d
+run-command mv /etc/ssh/sshd_config.d/sshd-lab.conf /etc/ssh/sshd_config.d/10-lab.conf && chown root:root /etc/ssh/sshd_config.d/10-lab.conf && chmod 0644 /etc/ssh/sshd_config.d/10-lab.conf
+# OpenRC's sshd would make every missing host key type at each start (ssh-keygen -A)
+run-command sed -i -e '/^#*sshd_disable_keygen=/d' /etc/conf.d/sshd && echo 'sshd_disable_keygen="yes"' >> /etc/conf.d/sshd
+
+# the firewall: SSH from the host only, logs and time from the lab only (files/nftables.nft)
+copy-in files/nftables.nft:/etc
+run-command chown root:root /etc/nftables.nft && chmod 0600 /etc/nftables.nft
+run-command rc-update add nftables boot
+
+# the lab's logs: rsyslog in place of busybox's syslogd (files/rsyslog.conf); after the
+# network and the disks, in the default runlevel
+copy-in files/rsyslog.conf:/etc
+run-command chown root:root /etc/rsyslog.conf && chmod 0644 /etc/rsyslog.conf
+run-command rc-update del syslog boot && rc-update add rsyslog default
+# rsyslog and chronyd start after cloud-init, which mounts the log disk and writes chrony's
+# upstream on the first boot
+run-command echo 'rc_after="cloud-init"' >> /etc/conf.d/rsyslog && echo 'rc_after="cloud-init"' >> /etc/conf.d/chronyd
+run-command mkdir -p /var/lib/rsyslog /var/log/lab /srv/vault
+copy-in files/lab-logs:/etc/periodic/daily
+run-command chown root:root /etc/periodic/daily/lab-logs && chmod 0755 /etc/periodic/daily/lab-logs
+run-command rc-update add crond default
+
+# the lab's time: chrony serves virbr-lab; its upstream comes with the seed (files/chrony.conf)
+copy-in files/chrony.conf:/etc/chrony
+run-command chown root:root /etc/chrony/chrony.conf && chmod 0644 /etc/chrony/chrony.conf
+
+# the consoles of the lab's machines, from here (console mode bastion)
+copy-in files/lab-console:/usr/local/bin
+run-command chown root:root /usr/local/bin/lab-console && chmod 0755 /usr/local/bin/lab-console
+
+# the image's own SSH host keys are removed: cloud-init installs the one made by the lab
+run-command rm -f /etc/ssh/ssh_host_*

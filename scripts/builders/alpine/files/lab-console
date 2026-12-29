@@ -1,0 +1,10 @@
+#!/bin/sh
+# A lab machine's serial console, from lab-bastion (console mode bastion): the host listens
+# on 10.77.0.1, on virbr-ctl, which only the host and the bastion share. root's password is
+# asked by the machine itself (secrets/console-root.password on the host). Ctrl-] leaves.
+case "${1:-}" in
+	gateway) port=4501 ;;
+	client) port=4502 ;;
+	*) echo "usage: lab-console gateway|client" >&2; exit 2 ;;
+esac
+exec socat -,raw,echo=0,escape=0x1d "tcp:10.77.0.1:$port"

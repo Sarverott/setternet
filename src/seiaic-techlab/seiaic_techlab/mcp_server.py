@@ -53,7 +53,7 @@ def create_server(root: Path, list_machines=api.virsh_machines, run_net_check=No
     def lab_machines() -> list[dict[str, str]]:
         return [{"name": _text(m["name"]), "state": _text(m["state"])} for m in list_machines()]
 
-    @server.tool(annotations=looks, description="How the serial consoles are protected: ssh or password.")
+    @server.tool(annotations=looks, description="How the serial consoles are protected: ssh, password or bastion.")
     def lab_console_mode() -> str:
         return console.mode_of(config.get(root, "LAB_CONSOLE_MODE", console.DEFAULT_MODE))
 

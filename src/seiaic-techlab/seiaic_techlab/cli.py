@@ -4,12 +4,15 @@
   seiaic-techlab config get <KEY>       one setting's value
   seiaic-techlab config init            .env made from .env.example when it is missing
   seiaic-techlab config stamp <file>    the effective settings into <file>, when they changed
-  seiaic-techlab console mode           LAB_CONSOLE_MODE, checked (ssh or password)
+  seiaic-techlab console mode           LAB_CONSOLE_MODE, checked (ssh, password or bastion)
   seiaic-techlab console password       secrets/console-root.password made when missing (--show prints it)
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
   seiaic-techlab build openwrt <role> --into <dir>   an OpenWrt image's first-boot files, values checked
   seiaic-techlab build debian-source    the services VM's base image: its URL and SHA-512, checked
   seiaic-techlab build debian-seed --into <dir>   the services VM's cloud-init seed, values checked
+  seiaic-techlab logs pull              the lab's logs from lab-bastion into data/logs-cache/<machine>/
+  seiaic-techlab build alpine-source    the bastion's base image: its URL and SHA-512, checked
+  seiaic-techlab build bastion-seed --into <dir>  the bastion's cloud-init seed, values checked
   seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
   seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
   seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (its token is in secrets/api.token)
@@ -70,6 +73,13 @@ def run(argv: list[str] | None = None) -> int:
     build_cmd.add_parser("debian-source")
     build_seed = build_cmd.add_parser("debian-seed")
     build_seed.add_argument("--into", type=Path, required=True, help="the seed's directory")
+    build_cmd.add_parser("alpine-source")
+    build_bseed = build_cmd.add_parser("bastion-seed")
+    build_bseed.add_argument("--into", type=Path, required=True, help="the seed's directory")
+
+    logs_ = groups.add_parser("logs", help="the lab's logs, kept by lab-bastion")
+    logs_cmd = logs_.add_subparsers(dest="command", required=True)
+    logs_cmd.add_parser("pull")
 
     ssh = groups.add_parser("ssh", help="commands on the lab's machines (paramiko, the ssh extra)")
     ssh_cmd = ssh.add_subparsers(dest="command", required=True)
@@ -148,9 +158,17 @@ def run(argv: list[str] | None = None) -> int:
         for path in builders.write(builders.seed(root), args.into):
             print(path.relative_to(args.into), file=sys.stderr)
         return 0
+    if args.group == "build" and args.command == "alpine-source":
+        source = builders.alpine_source(root)
+        print(source.url, source.sha512)
+        return 0
+    if args.group == "build" and args.command == "bastion-seed":
+        for path in builders.write(builders.bastion_seed(root), args.into):
+            print(path.relative_to(args.into), file=sys.stderr)
+        return 0
     if args.group == "build":
         digest = None
-        if _mode(root) == "password":
+        if _mode(root) in console.WITH_PASSWORD:
             password, made = console.ensure_password(root, _length(root))
             if made:
                 print(f"made {console.PASSWORD_FILE}", file=sys.stderr)
@@ -160,6 +178,16 @@ def run(argv: list[str] | None = None) -> int:
         return 0
     if args.group == "ssh":
         return _ssh(root, args)
+    if args.group == "logs":
+        from . import logs
+
+        pulled = logs.pull(root)
+        for path in pulled.written:
+            print(path.relative_to(root), file=sys.stderr)
+        for name in pulled.skipped:
+            print(f"skipped {name!r}: not <address>/<date>.log of virbr-lab", file=sys.stderr)
+        print(f"{len(pulled.written)} files in {logs.CACHE}", file=sys.stderr)
+        return 0
     if args.group == "api":
         return _api(root, args)
     if args.group == "containers":
@@ -198,13 +226,13 @@ def run(argv: list[str] | None = None) -> int:
     elif args.command == "password":
         password, made = console.ensure_password(root, _length(root))
         print(f"{'made' if made else 'kept'} {console.PASSWORD_FILE}", file=sys.stderr)
-        if mode != "password":
+        if mode not in console.WITH_PASSWORD:
             print(f"(LAB_CONSOLE_MODE={mode}: the consoles do not ask for it)", file=sys.stderr)
         if args.show:
             print(password)
     elif args.command == "connect":
         command = console.connect_command(mode, args.guest)
-        if mode == "password":
+        if mode in console.WITH_PASSWORD:
             print(f"root's password is in {console.PASSWORD_FILE}; leave with Ctrl-]", file=sys.stderr)
         else:
             print("leave with Ctrl-]", file=sys.stderr)

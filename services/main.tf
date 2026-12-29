@@ -14,7 +14,7 @@ terraform {
 variable "console_mode" {
   type        = string
   default     = "ssh"
-  description = "the serial consoles: ssh or password (LAB_CONSOLE_MODE, given by task lab:up)"
+  description = "the serial consoles: ssh, password or bastion (LAB_CONSOLE_MODE, given by task lab:up)"
 }
 
 provider "libvirt" {
@@ -36,10 +36,23 @@ module "services_vm" {
   lab_network = module.network.lab_network
 }
 
+# the lab's entry: SSH router, consoles over virbr-ctl, logs, time, vault (add-bastion, #86)
+module "bastion" {
+  source      = "./bastion"
+  images      = abspath("${path.root}/../data/images")
+  pool        = module.network.pool
+  lab_network = module.network.lab_network
+  ctl_network = module.network.ctl_network
+}
+
 output "network" {
   value = module.network
 }
 
 output "services_vm" {
   value = module.services_vm
+}
+
+output "bastion" {
+  value = module.bastion
 }

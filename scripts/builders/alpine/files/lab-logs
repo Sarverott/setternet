@@ -1,0 +1,3 @@
+#!/bin/sh
+# lab-bastion, daily (crond's periodic): the lab's logs older than 14 days are removed
+find /var/log/lab -type f -name '*.log' -mtime +14 -delete
