@@ -26,42 +26,13 @@ jobs:
           ref: ${{ inputs.tag || github.sha }}
           fetch-depth: 0
 
+      # the steps' scripts are in scripts/ci/; values reach them through the environment only
       - id: tag
         env:
           INPUT_TAG: ${{ inputs.tag }}
-        run: |
-          if [ -n "$INPUT_TAG" ]; then
-            tag="$INPUT_TAG"
-          else
-            tag="v$(jq -r '.versioning.numbers | map(tostring) | join(".")' .github/bos.json)"
-            if ! git tag --points-at HEAD | grep -qx "$tag"; then
-              echo "::error::$tag does not point at this commit of releasing: bump first (bump.yml or task bump)"
-              exit 1
-            fi
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
+        run: scripts/ci/release-tag.sh
       - name: the release
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "$TAG is released already"
-            exit 0
-          fi
-          # the section of CHANGELOG.md under "## <tag> (<date>)"
-          awk -v tag="$TAG" '
-            $0 ~ "^## " tag "( |$)" { found = 1; next }
-            found && /^## / { exit }
-            found { print }
-          ' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "Version $TAG." > notes.md
-          # the notice of the project's state, above the changes, while it exists (#29)
-          if [ -s .github/RELEASE_NOTICE.md ]; then
-            sed "s|@TAG@|$TAG|g" .github/RELEASE_NOTICE.md | cat - notes.md > notes.with-notice.md
-            mv notes.with-notice.md notes.md
-          fi
-          prerelease=""
-          case "$TAG" in *.0) ;; *) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md $prerelease
+        run: scripts/ci/release.sh
