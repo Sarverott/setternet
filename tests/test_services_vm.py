@@ -80,11 +80,11 @@ def test_sshd_takes_the_lab_key_only():
         assert line in conf
 
 
-def test_the_firewall_drops_by_default_and_takes_ssh_from_the_gateway_only():
+def test_the_firewall_drops_by_default_and_takes_ssh_from_the_bastion_only():
     rules = (DEBIAN / "files/nftables.conf").read_text()
     assert "policy drop" in rules
     ssh = [line.strip() for line in rules.splitlines() if "dport 22" in line]
-    assert ssh == ["ip saddr 10.88.0.1 tcp dport 22 accept"]
+    assert ssh == ["ip saddr 10.88.0.10 tcp dport 22 accept"]
 
 
 def test_svc_has_no_sudo():
@@ -100,10 +100,10 @@ def test_the_machine_has_one_network_the_lab():
     assert interfaces.count("source =") == 1 and "network = var.lab_network" in interfaces
 
 
-def test_remote_knows_the_services_vm_as_lab_through_the_gateway(tmp_path):
+def test_remote_knows_the_services_vm_as_lab_through_the_bastion(tmp_path):
     shutil.copy(REPO / ".env.example", tmp_path / ".env.example")
     target = remote.targets(tmp_path)["services"]
-    assert (target.host, target.jump, target.user) == ("10.88.0.20", "gateway", "lab")
+    assert (target.host, target.jump, target.user) == ("10.88.0.20", "bastion", "lab")
 
 
 def test_build_script_checks_before_it_opens():

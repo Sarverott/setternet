@@ -1,0 +1,65 @@
+#cloud-config
+# lab-bastion's first boot (cloud-init, NoCloud seed). The placeholders between at-signs are
+# filled by `seiaic-techlab build bastion-seed`: each value is checked against a strict form
+# and written as a quoted YAML string, so no value can add a key or a line here
+# (src/seiaic-techlab/seiaic_techlab/builders.py). The rest of the machine is baked into its
+# image (../customize.txt).
+hostname: lab-bastion
+fqdn: bastion.lab.internal
+
+# lab exists in the image; this gives it the lab's key. No "default" user: no alpine account.
+# lock_passwd false keeps the image's "*": no password works, and OpenSSH still takes the key.
+users:
+  - name: lab
+    lock_passwd: false
+    ssh_authorized_keys:
+      - @LAB_SSH_PUBLIC_KEY@
+disable_root: true
+ssh_pwauth: false
+
+# the host key made on the host (secrets/bastion_host_ed25519) and pinned in
+# secrets/known_hosts before this boot: the bastion is never trusted on first use
+ssh_deletekeys: true
+# ed25519 only, and that one is given below, so none is generated (an empty list fails
+# cloud-init's schema)
+ssh_genkeytypes: [ed25519]
+ssh_keys:
+  ed25519_private: @HOST_PRIVATE_KEY@
+  ed25519_public: @HOST_PUBLIC_KEY@
+
+# chrony's upstream (LAB_NTP_UPSTREAM): a sources file, which chrony reads for server and
+# pool lines only
+write_files:
+  - path: /etc/chrony/sources.d/upstream.sources
+    owner: root:root
+    permissions: "0644"
+    content: @NTP_SOURCE@
+
+# two disks of their own, kept when the bastion is made again (services/bastion/main.tf):
+#   vdb  the vault, /srv/vault       produced secrets, a directory per reader
+#   vdc  the lab's logs, /var/log/lab  so a flood of logs fills this disk only
+# formatted only when they hold no filesystem yet
+fs_setup:
+  - label: vault
+    filesystem: ext4
+    device: /dev/vdb
+    overwrite: false
+  - label: lablogs
+    filesystem: ext4
+    device: /dev/vdc
+    overwrite: false
+mounts:
+  - [LABEL=vault, /srv/vault, ext4, "defaults,nodev,nosuid,noexec,nofail", "0", "2"]
+  - [LABEL=lablogs, /var/log/lab, ext4, "defaults,nodev,nosuid,noexec,nofail", "0", "2"]
+
+# the vault: root may list it; each reader has its own directory, which only it and root may
+# enter (gate's for the gates). lab, the dev user, has none: it reads the vault through doas.
+# rsyslog and chrony are not started again here: they start after cloud-init (customize.txt),
+# which has mounted the disks and written the upstream by then (a restart from runcmd, while
+# OpenRC is still starting the runlevel, left rsyslog dead: almanac case runcmd-restart-kills-daemon)
+runcmd:
+  - [chown, "root:root", /srv/vault]
+  - [chmod, "0711", /srv/vault]
+  - [install, -d, -o, gate, -g, gate, -m, "0700", /srv/vault/gate]
+  - [chown, "root:lab", /var/log/lab]
+  - [chmod, "0750", /var/log/lab]

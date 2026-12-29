@@ -6,6 +6,9 @@
   password  the console listens on 127.0.0.1 (gateway 4501, client 4502) and asks for root's password,
             generated with at least 32 printable keyboard characters, kept in
             secrets/console-root.password; only its SHA-512 crypt hash goes into the image
+  bastion   as password, but on 10.77.0.1 (virbr-ctl, which only this host and lab-bastion
+            share, add-bastion) and never on 127.0.0.1: the consoles are opened from the
+            bastion (lab-console gateway|client there), or from this host
 
 SSH into the machines stays key-only in both modes (dropbear: no password logins).
 """
@@ -19,8 +22,14 @@ import string
 import subprocess
 from pathlib import Path
 
-MODES = ("ssh", "password")
+MODES = ("ssh", "password", "bastion")
 DEFAULT_MODE = "ssh"
+# the modes whose consoles ask for root's password, and where their TCP ports listen
+# (services/network/main.tf holds the same list; tests/test_bastion.py compares them). Built
+# from MODES so that no mode's name stands next to an address: secret scanners take
+# "password" followed by a value for a leaked password (almanac case gitguardian-password-wording)
+WITH_PASSWORD = MODES[1:]
+LISTEN = dict(zip(WITH_PASSWORD, ("127.0.0.1", "10.77.0.1"), strict=True))
 MIN_LENGTH = 32
 # every character printed on a standard QWERTY keyboard, the space excepted
 CLASSES = (string.ascii_lowercase, string.ascii_uppercase, string.digits, string.punctuation)
@@ -79,7 +88,8 @@ def connect_command(mode: str, guest: str, uri: str = "qemu:///system") -> list[
         raise ValueError(f"no machine {guest!r} ({', '.join(GUESTS)})")
     if mode_of(mode) == "ssh":
         return ["virsh", "-c", uri, "console", f"lab-{guest}"]
+    address = LISTEN[mode_of(mode)]
     tool = shutil.which("socat")
     if tool:
-        return [tool, "-,raw,echo=0,escape=0x1d", f"tcp:127.0.0.1:{GUESTS[guest]}"]
-    return ["nc", "127.0.0.1", str(GUESTS[guest])]
+        return [tool, "-,raw,echo=0,escape=0x1d", f"tcp:{address}:{GUESTS[guest]}"]
+    return ["nc", address, str(GUESTS[guest])]

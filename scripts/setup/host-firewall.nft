@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# The host's own rules for the lab's control network (add-bastion), loaded by
+# setternet-firewall.service from /etc/setternet/host-firewall.nft (./host-firewall.sh puts
+# them there). A table of its own: it changes no other rule of this host, and its drops hold
+# whatever other tables accept.
+#
+# Why: 10.77.0.1, the host's address on virbr-ctl, is where the consoles of mode bastion
+# listen. Linux answers for its addresses on any interface, so without this lab-gateway
+# (whose default route is the host, on virbr-wan) reached those consoles too; and lab-bastion
+# reached every service of the host listening on all addresses (sshd, mail, ...).
+table inet setternet_host
+delete table inet setternet_host
+
+table inet setternet_host {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		# 10.77.0.1 answers on virbr-ctl only (and to the host itself)
+		ip daddr 10.77.0.1 iifname != { "virbr-ctl", "lo" } drop
+		# from virbr-ctl, which only lab-bastion shares: the answers to the host's own
+		# connections (SSH to the bastion), the consoles, ping; nothing else of the host's
+		iifname "virbr-ctl" ct state established,related accept
+		iifname "virbr-ctl" ip saddr 10.77.0.10 ip daddr 10.77.0.1 tcp dport { 4501, 4502 } accept
+		iifname "virbr-ctl" icmp type echo-request accept
+		iifname "virbr-ctl" drop
+	}
+}

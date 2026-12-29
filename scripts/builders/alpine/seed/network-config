@@ -1,0 +1,18 @@
+# lab-bastion's two networks, by the order of its interfaces (services/bastion/main.tf):
+#   eth0  virbr-lab  10.88.0.10/24, the gateway as its only route and its DNS
+#   eth1  virbr-ctl  10.77.0.10/24, the host (10.77.0.1) only; no route, no DNS
+# Both addresses are the lab's own, not settings: nothing to fill in here.
+version: 2
+ethernets:
+  eth0:
+    addresses:
+      - 10.88.0.10/24
+    routes:
+      - to: default
+        via: 10.88.0.1
+    nameservers:
+      addresses: [10.88.0.1]
+      search: [lab.internal]
+  eth1:
+    addresses:
+      - 10.77.0.10/24

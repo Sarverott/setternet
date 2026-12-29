@@ -43,7 +43,8 @@ volume and the machine. The state keeps the seed's path only, never its content.
 | `lab` | the admin: the lab's key only (`secrets/lab_ed25519`), password locked, may `sudo` |
 | `svc` | runs the containers, rootless (subuids 100000-165535); no login shell, no sudo, linger on |
 | sshd | public keys only, `AllowUsers lab`, no root, two tries |
-| firewall | nftables, input dropped but SSH from the gateway (10.88.0.1) and ping from the lab; nothing forwarded |
+| firewall | nftables, input dropped but SSH from lab-bastion (10.88.0.10; until #86 the gateway) and ping from the lab; nothing forwarded |
+| logs, time | rsyslog sends everything to lab-bastion (queued on disk while it is away); systemd-timesyncd asks lab-bastion only |
 | host key | made on the host by `task lab:secrets` (`secrets/services_host_ed25519`) and pinned in `secrets/known_hosts` before the machine boots |
 | ports | only SSH listens; LLMNR and mDNS are off |
 | resources | 2 vCPU, 4 GB RAM |
@@ -51,7 +52,8 @@ volume and the machine. The state keeps the seed's path only, never its content.
 ## What was checked on the lab
 
 - `podman info` as `svc` reports rootless; `svc`'s `sudo` asks for a password it does not have.
-- lab-client gets no answer on the machine's port 22; the gateway gets SSH's banner.
+- lab-client gets no answer on the machine's port 22; the gateway got SSH's banner (since #86:
+  the bastion does, and the gateway does not).
 - The first SSH connection was checked against the pinned key, with no `trust` step.
 - `task lab:net-check -- services` passes 6/6: the peer through the tunnel only, and nothing
   at all with `wg0` down.

@@ -13,13 +13,13 @@ includes:
 vars:
   # the Python control of the lab (src/seiaic-techlab), run from the repository's root
   TECHLAB: uv run --frozen --project .. seiaic-techlab --root ..
-  # LAB_CONSOLE_MODE (shell, .env, .env.example), checked: ssh or password
+  # LAB_CONSOLE_MODE (shell, .env, .env.example), checked: ssh, password or bastion
   TOFU_VARS: -var console_mode="$({{.TECHLAB}} console mode)"
 
 tasks:
   secrets:
     run: once
-    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer, lab-services' host key pinned), only those missing; .env from .env.example when missing
+    desc: the lab's keys in secrets/ (SSH, WireGuard of the gateway and of the test peer, the host keys of lab-services and lab-bastion pinned), only those missing; .env from .env.example when missing
     cmds:
       - '{{.TECHLAB}} config init'
       - ../scripts/setup/lab-secrets.sh
@@ -51,6 +51,7 @@ tasks:
     deps: [secrets, settings]
     sources:
       - ../scripts/builders/debian/**/*
+      - ../scripts/builders/guestfs/**/*
       - ../secrets/*
       - ../data/images/.settings
       - ../src/seiaic-techlab/**/*.py
@@ -59,9 +60,23 @@ tasks:
       - ../data/images/services-seed.iso
     cmds: [../scripts/builders/debian/build.sh]
 
+  images:bastion:
+    desc: lab-bastion's image (Alpine, its SHA-512 checked, baked by virt-customize in a container) and its cloud-init seed, when their inputs changed
+    deps: [secrets, settings]
+    sources:
+      - ../scripts/builders/alpine/**/*
+      - ../scripts/builders/guestfs/**/*
+      - ../secrets/*
+      - ../data/images/.settings
+      - ../src/seiaic-techlab/**/*.py
+    generates:
+      - ../data/images/alpine-bastion.qcow2
+      - ../data/images/bastion-seed.iso
+    cmds: [../scripts/builders/alpine/build.sh]
+
   up:
     desc: 'the lab on this host: images, then OpenTofu (networks, pool, VMs in qemu:///system); a new image means new machines'
-    deps: [images, 'images:services']
+    deps: [images, 'images:services', 'images:bastion']
     cmds:
       - tofu init -input=false > /dev/null
       - tofu apply -auto-approve -input=false {{.TOFU_VARS}}
@@ -76,6 +91,10 @@ tasks:
     desc: remove the lab from this host (VMs, their disks, networks, pool); images and secrets stay
     prompt: destroy the lab's VMs, disks and networks on this host?
     cmds: ['tofu destroy -auto-approve -input=false {{.TOFU_VARS}}']
+
+  logs:
+    desc: the lab's logs, collected by lab-bastion (by sender address), pulled into data/logs-cache/<machine>/
+    cmds: ['{{.TECHLAB}} logs pull']
 
   console:
     desc: 'a machine''s serial console by LAB_CONSOLE_MODE - virsh console in ssh mode, 127.0.0.1 and a root login in the other - e.g. task lab:console -- gateway'

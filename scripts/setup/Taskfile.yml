@@ -10,14 +10,20 @@ env:
 
 tasks:
   default:
-    desc: 'install what the lab needs on this host - OpenTofu, libvirt with QEMU/KVM (sudo; DRY_RUN=1 only prints)'
+    desc: 'install what the lab needs on this host - OpenTofu, libvirt with QEMU/KVM, the rules of virbr-ctl (sudo; DRY_RUN=1 only prints)'
     cmds:
       - task: install:opentofu
       - task: install:libvirt
+      - task: firewall
 
   check:
     desc: what the lab needs on this host, and whether it is there (changes nothing)
     cmds: [./check.sh]
+
+  firewall:
+    desc: 'the host''s own rules for virbr-ctl, lab-bastion''s network - 10.77.0.1 on virbr-ctl only, the bastion reaches the consoles and nothing else (sudo; DRY_RUN=1 only prints)'
+    interactive: true
+    cmds: [./host-firewall.sh]
 
   install:opentofu:
     internal: true

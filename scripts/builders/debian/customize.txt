@@ -9,7 +9,7 @@
 
 # the packages: rootless Podman and what it needs, the firewall, ping for lab:net-check
 update
-install podman,uidmap,slirp4netns,passt,catatonit,nftables,iputils-ping,sudo
+install podman,uidmap,slirp4netns,passt,catatonit,nftables,iputils-ping,sudo,rsyslog
 
 # lab: the admin, reached with the lab's key only (cloud-init adds it); may sudo
 run-command useradd --create-home --uid 1000 --shell /bin/bash --groups sudo lab
@@ -28,7 +28,7 @@ run-command mkdir -p /srv/lab && chown svc:svc /srv/lab && chmod 0750 /srv/lab
 copy-in files/sshd-lab.conf:/etc/ssh/sshd_config.d
 run-command mv /etc/ssh/sshd_config.d/sshd-lab.conf /etc/ssh/sshd_config.d/10-lab.conf && chown root:root /etc/ssh/sshd_config.d/10-lab.conf && chmod 0644 /etc/ssh/sshd_config.d/10-lab.conf
 
-# the firewall: input dropped but SSH from the gateway (files/nftables.conf)
+# the firewall: input dropped but SSH from lab-bastion (files/nftables.conf)
 copy-in files/nftables.conf:/etc
 run-command chown root:root /etc/nftables.conf && chmod 0755 /etc/nftables.conf
 run-command systemctl enable nftables.service
@@ -37,6 +37,13 @@ run-command systemctl enable nftables.service
 mkdir /etc/systemd/resolved.conf.d
 copy-in files/resolved-lab.conf:/etc/systemd/resolved.conf.d
 run-command mv /etc/systemd/resolved.conf.d/resolved-lab.conf /etc/systemd/resolved.conf.d/90-lab.conf && chown root:root /etc/systemd/resolved.conf.d/90-lab.conf && chmod 0644 /etc/systemd/resolved.conf.d/90-lab.conf
+
+# logs to lab-bastion, time from it (add-bastion)
+copy-in files/rsyslog-lab.conf:/etc/rsyslog.d
+run-command mv /etc/rsyslog.d/rsyslog-lab.conf /etc/rsyslog.d/90-lab.conf && chown root:root /etc/rsyslog.d/90-lab.conf && chmod 0644 /etc/rsyslog.d/90-lab.conf
+mkdir /etc/systemd/timesyncd.conf.d
+copy-in files/timesyncd-lab.conf:/etc/systemd/timesyncd.conf.d
+run-command mv /etc/systemd/timesyncd.conf.d/timesyncd-lab.conf /etc/systemd/timesyncd.conf.d/90-lab.conf && chown root:root /etc/systemd/timesyncd.conf.d/90-lab.conf && chmod 0644 /etc/systemd/timesyncd.conf.d/90-lab.conf
 
 # the services of later changes bind 80 and 443 as svc (add-lab-ingress)
 copy-in files/sysctl-lab.conf:/etc/sysctl.d
