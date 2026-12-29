@@ -3,13 +3,23 @@
 
 version: '3'
 
+# settings of this machine (the lab's LAB_*, OPENWRT_VERSION...) for every task: the shell
+# wins, then .env (this machine's, gitignored), then .env.example (the defaults, committed)
+dotenv: ['.env', '.env.example']
+
 vars:
   # the bos command: from npm by default, or a local checkout of the core through $BOS
   BOS: '{{.BOS | default "npx --yes blacksmith-organization-system@latest"}}'
   ANATOMY: README.md LICENSE AGENTS.md CLAUDE.md Taskfile.yml src docs tests .github
-  DEVFLOW: uv run --frozen python tools/devflow.py
+  DEVFLOW: uv run --frozen python scripts/devtools/flow.py
 
 includes:
+  lab:
+    taskfile: ./services/Taskfile.yml
+    dir: ./services
+  setup:
+    taskfile: ./scripts/setup/Taskfile.yml
+    dir: ./scripts/setup
   devlog:
     taskfile: ./docs/devlog/Taskfile.yml
     dir: ./docs/devlog
@@ -20,10 +30,10 @@ tasks:
     cmds: [task --list]
     silent: true
 
-  setup:
-    desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci → husky); MEMBER=<name> also sets who you are'
+  init:
+    desc: 'the environment of this clone: Python (uv sync), the git hooks (npm ci, which sets up husky); MEMBER=<name> also sets who you are'
     cmds:
-      - uv sync
+      - uv sync --all-extras
       - npm ci --no-audit --no-fund
       - '{{if .MEMBER}}git config bos.member {{.MEMBER}}{{end}}'
 
@@ -80,11 +90,11 @@ tasks:
   # --- versions ---------------------------------------------------------------------
 
   version:
-    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py)
+    desc: the version of every file that holds one (bos.json - the source, pyproject.toml, uv.lock, package.json, __init__.py, Cargo.toml)
     cmds: ['{{.DEVFLOW}} check-versions']
 
   bump:
-    desc: 'the next version from the commits since the last tag (commitizen): bos.json numbers, then every version file, CHANGELOG.md, tag v<version>; -- --dry-run to see it first'
+    desc: 'a bump by hand, as bump.yml does it on events (Q7), e.g. task bump -- --increment PATCH --dry-run; not on a member branch'
     cmds:
       - uv run --frozen cz bump {{.CLI_ARGS}}
       - '{{.DEVFLOW}} check-versions'
@@ -93,6 +103,51 @@ tasks:
     desc: a conventional commit asked for step by step (commitizen)
     interactive: true
     cmds: [uv run --frozen cz commit]
+
+  # --- planning (OpenSpec) ----------------------------------------------------------
+
+  spec:list:
+    desc: the specs (what is built) and the changes (what is planned) of openspec/
+    cmds: [npx openspec list, npx openspec list --specs]
+
+  spec:validate:
+    desc: every spec and change of openspec/, checked strictly
+    cmds: [npx openspec validate --all --strict]
+
+  spec:show:
+    desc: 'one change or spec, e.g. task spec:show -- add-lab-api'
+    cmds: ['npx openspec show {{.CLI_ARGS}}']
+
+  # --- the browser (Puppeteer) -------------------------------------------------------
+
+  browser:snapshot:
+    desc: 'a snapshot of one of the lab''s own pages in a headless Chromium, e.g. task browser:snapshot -- http://127.0.0.1:8750/v1/health'
+    cmds: ['node scripts/browser/snapshot.mjs {{.CLI_ARGS}}']
+
+  browser:test:
+    desc: the browser's allow-list tried with the red team's URLs (node --test)
+    cmds: [node --test scripts/browser/allow.test.mjs]
+
+  # --- the core (C + Rust) ----------------------------------------------------------
+
+  core:build:
+    desc: 'the core of src/setternet: the Rust part (cargo) and the C part, linked by CMake into build/libsetternet_core.a'
+    sources: [CMakeLists.txt, Cargo.toml, .github/bos.json, src/setternet/**/*, tests/core/*]
+    generates: [build/libsetternet_core.a, build/test_core]
+    cmds:
+      - cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - cmake --build build
+
+  core:test:
+    desc: the core's tests - Rust's own (cargo test) and the C side calling Rust (ctest)
+    deps: [core:build]
+    cmds:
+      - cargo test --quiet
+      - ctest --test-dir build --output-on-failure
+
+  core:clean:
+    desc: remove the core's build output (build/, target/)
+    cmds: [rm -rf build target]
 
   # --- checks -----------------------------------------------------------------------
 
@@ -112,10 +167,23 @@ tasks:
     desc: the tests (pytest)
     cmds: ['uv run --frozen pytest -q {{.CLI_ARGS}}']
 
+  scan:
+    desc: 'the static security scan of the Python code (bandit): any finding fails, but the four of the project''s own pattern'
+    # skipped, as they are the pattern the project chose (argument lists checked by guard):
+    # B404 importing subprocess, B603 subprocess without a shell, B606 exec without a shell,
+    # B607 an executable found on PATH. shell=True (B602, B605) and the rest stay on.
+    cmds: ['uv run --frozen bandit -q -r src/seiaic-techlab scripts/devtools -l -s B404,B603,B606,B607']
+
+  secrets:scan:
+    desc: 'the whole git history scanned for secrets (trufflehog in Docker, verified findings fail)'
+    cmds:
+      - docker run --rm -v "$PWD:/repo:ro" trufflesecurity/trufflehog:latest git file:///repo --no-update --fail --results=verified,unknown
+
   check:
     desc: everything that has to pass before a commit (the pre-commit hook runs it)
     cmds:
       - task: branch:check
       - task: anatomy
       - task: version
+      - task: scan
       - task: test

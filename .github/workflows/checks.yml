@@ -1,0 +1,37 @@
+# Every pull request: the branch's name and its base, the anatomy, one version everywhere,
+# the tests (task check), and conventional messages on every commit it brings (commitizen).
+name: checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: arduino/setup-task@v3.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: uv sync --frozen --all-extras
+      - name: task check
+        run: task check
+      - name: the browser's allow-list
+        run: task browser:test
+      - name: the core (C + Rust)
+        run: task core:test
+      - name: conventional commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: uv run --frozen cz check --rev-range "$BASE..HEAD"

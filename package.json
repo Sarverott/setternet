@@ -1,6 +1,6 @@
 {
 	"name": "setternet",
-	"version": "0.1.0",
+	"version": "0.1.5",
 	"private": true,
 	"description": "The network of BOS hosts: workshops of one owner, and zones of organizations, in one system",
 	"license": "MIT",
@@ -13,6 +13,8 @@
 		"prepare": "husky"
 	},
 	"devDependencies": {
-		"husky": "^9.1.7"
+		"@fission-ai/openspec": "^2.4.2",
+		"husky": "^9.1.7",
+		"puppeteer-core": "^26.3.0"
 	}
 }

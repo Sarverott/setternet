@@ -16,16 +16,23 @@ Node.js with npm (git hooks and the BOS core), and the [GitHub CLI](https://cli.
 ```sh
 git clone https://github.com/Sarverott/setternet.git
 cd setternet && git switch development
-task setup MEMBER=<your-name>
+task init MEMBER=<your-name>
 ```
+
+The lab itself needs OpenTofu and libvirt with QEMU/KVM on its host (Debian or
+Ubuntu LTS): `task setup` installs them with sudo (`task setup DRY_RUN=1` shows
+the commands first), `task setup:check` says what is there.
 
 ## The way of a change
 
-```
-issue (feature | bug | request | inquiry)
-  → dev-<MEMBER>/<category>/<short-title>    a branch per issue, a commit per change
-  → dev/<MEMBER>                             a pull request per issue
-  → development                              then the BOS loop: revision → testing → releasing → master
+```mermaid
+flowchart LR
+    issue["issue<br/>feature, bug, request or inquiry"]
+    branch["dev-&lt;MEMBER&gt;/&lt;category&gt;/&lt;short-title&gt;<br/>a commit per change"]
+    member["dev/&lt;MEMBER&gt;<br/>a pull request per issue"]
+    dev["development<br/>the member's branch lands"]
+    loop["revision, testing, releasing, master<br/>the BOS craft loop"]
+    issue --> branch --> member --> dev --> loop
 ```
 
 1. **An issue first**, with exactly one label: `feature`, `bug`, `request` or
@@ -40,10 +47,14 @@ issue (feature | bug | request | inquiry)
    the pull request into `dev/<MEMBER>` with `Closes #<n>`.
 4. **`dev/<MEMBER>` lands in `development`** by its own pull request, once a
    batch of issues is in.
-5. **Versions are bumped only by `task bump`** (commitizen, from the commit
-   messages): `.github/bos.json` `versioning.numbers` first (the source), then
-   `pyproject.toml`, `uv.lock`, `package.json` and `src/setternet/__init__.py`,
-   `CHANGELOG.md`, tag `v<version>`.
+5. **Versions move by themselves** (`.github/workflows/bump.yml`): PATCH when
+   a pull request is merged into `development`, MINOR when one is merged into
+   `master`, MAJOR when a milestone is closed. Commitizen writes
+   `.github/bos.json` `versioning.numbers` first (the source), then
+   `pyproject.toml`, `uv.lock`, `package.json`, `src/seiaic-techlab/seiaic_techlab/__init__.py`
+   and `CHANGELOG.md`, and tags `v<version>`; every bump is pushed to
+   `releasing` and released on GitHub (patch versions as pre-releases).
+   After a bump, take `development` into your `dev/<MEMBER>` before you go on.
 
 The hooks: `commit-msg` (commitizen), `pre-commit` (`task check`), `pre-push`
 (the branch's name).

@@ -65,11 +65,11 @@
 		"release": "master"
 	},
 	"versioning": {
-		"numbers":[0,1,0],
+		"numbers":[0, 1, 5],
 		"tagPrefix": "v",
 		"bumps": {
-			"revision": "minor",
-			"master": "patch"
+			"development": "patch",
+			"master": "minor"
 		}
 	},
 	"mirrors": {

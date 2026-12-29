@@ -14,15 +14,29 @@ The README's TODO: "reshaping this project to be proper BOS project".
 - [x] the owner's drafts renamed `scrapnote-<UNIXUSAT>.<name>.md`; VISION.md
 - [x] answers Q2-Q6 moved into the changelog
 - [x] conventional commits checked by commitizen (husky `commit-msg`), `task check` before every commit
-- [x] issue → `dev-<MEMBER>/<category>/<title>` → `dev/<MEMBER>` → `development`: `tools/devflow.py`, feeders in `bos.json`, issue templates, `task github:labels`
+- [x] the way of an issue, from `dev-<MEMBER>/<category>/<title>` through `dev/<MEMBER>` into `development`: `scripts/devtools/flow.py`, feeders in `bos.json`, issue templates, `task github:labels`
 - [ ] the four labels on GitHub (`task github:labels`, owner's move)
 - [ ] branches `dev/Sarverott`, `revision`, `testing`, `releasing`, `rejection` on GitHub (owner's move)
-- [ ] CI: `task check` and `cz check` on pull requests (`.github/workflows/`)
+- [x] CI: `task check` and `cz check` on pull requests (`.github/workflows/checks.yml`, #8)
+- [x] versions and releases by events (Q7): `bump.yml`, `release.yml` (#9)
+- [ ] the first bump and release, once #9 is in `development`
 - [ ] milestone 1 and its phases as GitHub milestones and issues
 
 ## Phase 2: the armored pipe (milestone 1, phase 1 of ROADMAP)
 
-- [ ] libvirt networks `virbr-lab` and `virbr-mgmt` in OpenTofu
-- [ ] OpenWrt VM: first boot from `/etc/uci-defaults/`, WireGuard peer, firewall zones, MSS clamping
-- [ ] dnsmasq: `*.lab.internal`
-- [ ] the kill-switch test: a guest loses the network when `wg0` drops
+- [x] libvirt networks `virbr-wan`, `virbr-lab` and `virbr-mgmt`, the pool, in OpenTofu (`services/network/`, #10)
+- [x] OpenWrt VM: first boot from `/etc/uci-defaults/` baked by the Image Builder, WireGuard peer, firewall zones, MSS clamping (#10)
+- [x] dnsmasq: the domain `lab.internal` (the wildcard to the services VM comes with phase 2 of ROADMAP)
+- [x] the kill-switch test: `task lab:net-check` from lab-client, against the local test peer (`task lab:peer`) (#10)
+- [ ] DNS through the tunnel by default: without `LAB_WG_DNS` the gateway still asks its WAN for names
+- [ ] the real upstream: the owner's WireGuard settings in `.env`, `task lab:net-check` with `LAB_WG_PROBE`
+
+## Phase 3: the drafts in lowercase readme.md
+
+Each lowercase `readme.md` is the draft of a feature (INQUIRIES, 2026-12-28):
+an issue, its branch `dev-<MEMBER>/<category>/<title>`, then `dev/<MEMBER>`, then `development`.
+
+- [x] `scripts/setup/`: install libvirt and OpenTofu, `task setup`, `task setup:check` (#17)
+- [x] `docs/readme.md`: manuals, every concept a collection of steps (#18): `docs/README.md`, GETTING_STARTED, INSTALLATION, `lab/`, `workflow/`, `glossary/`
+- [ ] `scripts/builders/readme.md`: one folder per image, binary, container or VM (#19)
+- [ ] `services/readme.md`: the dev-lab-iac tree of draft 3 mapped onto `services/` (#20)

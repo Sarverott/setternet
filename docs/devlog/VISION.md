@@ -38,6 +38,15 @@ that is already a zone: **one armored development lab on one host**, as code
 the first entities, its WireGuard link the first road to another zone (the
 corporate one).
 
+### Why milestone 1 is "a dev lab"
+
+The name is deliberate. Earlier attempts at the setternet grew messy, so the
+idea was started again from a blank page: *what is needed*, and the *shortest
+approachable and useful stack*, asked of an assistant that did not know the
+project's history (Google Search AI mode, draft 3). What came back is a plain,
+practical lab, and that is the point: the setternet meaning is added once
+something works, not pushed into it early (Sett, changelog phase 1).
+
 ## Principles
 
 - **Kaizen.** Small steps, each with its "done when"; concept and

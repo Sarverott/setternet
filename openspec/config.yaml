@@ -1,0 +1,43 @@
+schema: spec-driven
+
+# Project context: the rules of the work an agent cannot infer from the code.
+# AGENTS.md describes the codebase and the flow; this holds what planning must respect.
+context: |
+  setternet builds an armored dev lab on one Debian/Ubuntu LTS host (milestone 1). Its control
+  plane is seiaic-techlab (Python >= 3.14, uv, src/seiaic-techlab/seiaic_techlab/); its core is
+  C + Rust (src/setternet/). Read AGENTS.md and docs/concept/draft-3.md first.
+  - One issue, one branch dev-<MEMBER>/<category>/<title>, one pull request into dev/<MEMBER>;
+    conventional commits checked by commitizen; never on master, never --no-verify.
+  - Blue team first: every input from outside (CLI arguments, HTTP, MCP, settings, model output)
+    is checked before use; no shell strings (argument lists only); secrets only in secrets/
+    (gitignored, 0600) and never logged or returned; network services bind 127.0.0.1 unless a
+    spec says otherwise; deny by default, allow by list.
+  - Every change ships red-team samples: tests that try the attack and expect it refused.
+  - Tests are offline: no real network, lab, model server or device; external tools are faked.
+  - Heavy libraries are optional extras (ssh, api, ai, mcp, android), imported inside the
+    function that needs them, so the core of seiaic-techlab stays light.
+  - Docs follow docs/workflow/writing-docs.md: no arrows in text, Mermaid for pictures.
+  - Small steps (Kaizen): a change does one thing; what it leaves for later is said.
+
+rules:
+  proposal:
+    - State what is out of scope and which threats the change must stand against.
+    - Name capabilities after behaviour a member relies on, not after modules.
+  specs:
+    - Describe observable behaviour (commands, HTTP answers, files written); no function names.
+    - Every requirement that takes outside input has a scenario where that input is hostile.
+  design:
+    - Record decisions with the alternative that was not taken and why.
+    - Include a threat table (threat, where it enters, what stops it).
+  tasks:
+    - End with a verification group - red-team samples for every hostile scenario, then
+      `task check`, and the docs the change needs (glossary page, docs page, AGENTS.md).
+    - Do not include committing, pushing or releasing as tasks.
+
+operations:
+  apply:
+    guidance:
+      - Tick each task as it is done; say what was verified and what was not.
+  archive:
+    guidance:
+      - Archive after the change's pull request lands in dev/<MEMBER>; name the specs changed.

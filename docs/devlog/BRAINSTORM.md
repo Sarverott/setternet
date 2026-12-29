@@ -3,13 +3,11 @@
 Questions for the owner, `## Q<n>. <title>`, each with a *Lean:* (what the
 agent would pick). Answer in [ORDERS.md](ORDERS.md) (or in the chat).
 
-Q1-Q6 were answered (changelog phase 1).
+Q1-Q7 were answered (changelog phase 1).
 
-## Q7. On which branch `task bump` runs
+## Q8. What SEIAIC stands for
 
-Q6 settled where the version lives (bos.json), not when it moves. `task bump`
-(commitizen) commits and tags on the branch it runs on: `revision` (the loop's
-minor bump today), `releasing`, or `master` after the release merge?
+`src/seiaic-techlab/` holds the lab's control in Python (#32). The glossary page
+`docs/glossary/seiaic-techlab.md` says what it does, but not what the name means.
 
-*Lean:* on `releasing`, right before its pull request to `master`, so `master`
-gets the tag with the release.
+*Lean:* write its expansion and its story (technomancy) into that glossary page.
