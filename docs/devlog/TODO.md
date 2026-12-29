@@ -43,7 +43,7 @@ an issue, its branch `dev-<MEMBER>/<category>/<title>`, then `dev/<MEMBER>`, the
 
 ## Phase 4: the services VM (milestone 1, phase 2 of ROADMAP)
 
-Planned in `openspec/changes/` (#68), built in this order; each change is one issue, one
+Planned in `openspec/changes/` (#68, #73), built in this order; each change is one issue, one
 branch and one pull request. Done when `ai.lab.internal` answers through the corporate AI
 and `git.lab.internal` accepts pushes.
 
@@ -51,3 +51,10 @@ and `git.lab.internal` accepts pushes.
 - [ ] `add-lab-ingress`: the lab CA (name constraints to `lab.internal`), Traefik from a file as a Quadlet unit, listed names in dnsmasq, `ssh forward` on the host's loopback
 - [ ] `add-ai-gateway`: LiteLLM at `ai.lab.internal`, generated config, the upstream key as a Podman secret, the lab CA in `seiaic-techlab ai`
 - [ ] `add-lab-git`: Gitea at `git.lab.internal`, locked before the first request, git over SSH on 2222
+
+The two gates, the lab's only open ports (Q11, changelog phase 4):
+
+- [ ] `add-ssh-gate`: a second sshd on the host, keys only, jumps to the gateway only, no shell
+- [ ] `add-web-gate`: the lab API and a Vue UI (no JSX) over HTTPS, a device certificate and a TOTP code
+- [ ] `add-web-terminals`: xterm.js to the lab's machines over the lab's SSH, never a shell on the host
+- [ ] `add-web-desktops`: noVNC to libvirt's VNC on the host's loopback (screens come with phase 3's dev VMs)
