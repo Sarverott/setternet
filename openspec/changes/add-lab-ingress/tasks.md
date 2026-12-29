@@ -15,11 +15,10 @@
 ## 3. Checks on the host
 
 - [ ] 3.1 `seiaic_techlab.containers`: Quadlet units parsed and checked against the `lab-containers` refusals; a test runs it over `services/containers/quadlet/`
-- [ ] 3.2 `seiaic-techlab ssh forward <machine> <port> [--local <port>]` on `127.0.0.1` only
 
 ## 4. Verification
 
-- [ ] 4.1 Red-team samples: a unit with `Privileged=true`, `Network=host`, `AddCapability=`, a volume `/`, an image without digest; a forward on `0.0.0.0` or port 22 locally; a name `*`, `..`, `a.b`; a leaf for `example.com` signed by the lab CA rejected by a client
-- [ ] 4.2 On the lab: `curl --cacert secrets/lab-ca.crt https://ai.lab.internal` through the forward reaches Traefik; port 80 redirects; an unlisted name does not resolve; nothing listens on the VM but 22, 80, 443
+- [ ] 4.1 Red-team samples: a unit with `Privileged=true`, `Network=host`, `AddCapability=`, a volume `/`, an image without digest; a name `*`, `..`, `a.b`; a leaf for `example.com` signed by the lab CA rejected by a client
+- [ ] 4.2 On the lab: `curl --cacert lab-ca.crt https://ai.lab.internal` from the services VM reaches Traefik (lab-client is OpenWrt; the dev machines come in phase 3); port 80 redirects; an unlisted name does not resolve; nothing listens on the VM but 22, 80, 443
 - [ ] 4.3 `task check` passes
 - [ ] 4.4 Docs: `docs/lab/ingress.md`, glossary pages (lab CA, Quadlet), AGENTS.md's commands

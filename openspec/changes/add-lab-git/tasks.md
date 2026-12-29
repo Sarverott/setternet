@@ -15,6 +15,6 @@
 ## 3. Verification
 
 - [ ] 3.1 Red-team samples: the sign-up page, an anonymous clone, a migration from `http://10.88.0.1/` and `http://169.254.169.254/`, a webhook to an outside host, a shell request on 2222, the template searched for secrets
-- [ ] 3.2 On the lab: the admin creates a repository; a push over SSH (2222) and a clone over HTTPS (through the forward, lab CA) work
+- [ ] 3.2 On the lab: the admin creates a repository; a push over SSH (2222) and a clone over HTTPS (lab CA) from the services VM work; from a dev machine once phase 3 brings one
 - [ ] 3.3 `task check` passes
 - [ ] 3.4 Docs: `docs/lab/git.md`, a glossary page, AGENTS.md

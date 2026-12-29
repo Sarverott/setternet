@@ -3,18 +3,19 @@
 ## Context
 
 `lab-services` (change `add-services-vm`) runs rootless Podman under `svc` at
-`10.88.0.20`. Clients are the machines on `virbr-lab` and, through an SSH forward, the host.
+`10.88.0.20`. Clients are the machines on `virbr-lab` only: the dev machines, and the gates'
+sessions into them. The door is not a gate; nothing outside the lab reaches it.
 
 ```mermaid
 flowchart LR
-    host["host browser<br/>127.0.0.1:8443"]
+    dev["dev machines<br/>on virbr-lab"]
     gw["lab-gateway<br/>dnsmasq: ai, git"]
     subgraph svc["lab-services 10.88.0.20"]
         traefik["Traefik<br/>:80 redirect, :443 TLS"]
         ai["LiteLLM"]
         git["Gitea"]
     end
-    host ---|"SSH forward through the gateway"| traefik
+    dev ---|"HTTPS, lab CA"| traefik
     gw ---|"names to 10.88.0.20"| traefik
     traefik ---|"ai.lab.internal"| ai
     traefik ---|"git.lab.internal"| git
@@ -74,16 +75,6 @@ services at boot without extra glue, and its files allow anything Compose allows
 *Not taken:* rootful Podman for Traefik alone; a redirect from 443 to 8443 by nftables (two
 places to read when a port is wrong).
 
-### The host reaches the door through SSH
-
-`seiaic-techlab ssh forward services 443 [--local 8443]` opens a paramiko forward through the
-gateway and listens on `127.0.0.1` only. The local port must be 1024 or above; any address
-but the loopback is refused. The member adds `127.0.0.1 ai.lab.internal git.lab.internal`
-to `/etc/hosts` or calls with `--resolve` (documented, not done for them).
-
-*Not taken:* a host address on `virbr-lab`. The host has none by design (phase 1): the lab
-reaches the host only through the gateway.
-
 ## Threats
 
 | Threat | Where it enters | What stops it |
@@ -92,8 +83,7 @@ reaches the host only through the gateway.
 | the host's browser trusts the CA for everything | trust stores | the CA is never installed in system stores; tools pass it explicitly |
 | the router controls the containers | the container socket | file provider only, no socket mounted |
 | a service unit that owns the machine | `quadlet/*.container` | the unit test applies the `lab-containers` refusals |
-| a forward that the host's network can use | `ssh forward` | the listener binds `127.0.0.1` only; other addresses refused |
-| the door reached from outside the lab | Traefik's ports | published on `10.88.0.20`; the VM's nftables allow 80/443 from `10.88.0.0/24` only; the host has no route |
+| the door reached from outside the lab | Traefik's ports | published on `10.88.0.20`; the VM's nftables allow 80/443 from `10.88.0.0/24` only; the host has no route; the gates are the only ways in |
 | names resolving to unplanned places | `LAB_SERVICES_NAMES` | each name checked (`[a-z0-9-]{1,30}`), listed one by one, no wildcard |
 | request smuggling or floods into the services | HTTP | Traefik's limits: request body cap per router, read and header timeouts |
 | plain HTTP carrying tokens | port 80 | port 80 only redirects; HSTS on 443 |
