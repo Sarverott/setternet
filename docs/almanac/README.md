@@ -33,4 +33,5 @@ solve alone gets its case too, marked **open**, with the question that blocks it
 - [test-canaries-flagged](cataclistics/test-canaries-flagged.md): test canaries were flagged as hardcoded passwords
 - [staged-leftovers-after-failed-commit](cataclistics/staged-leftovers-after-failed-commit.md): a failed commit left its files staged, and the next commit took them
 - [shell-settings-leak-into-tests](cataclistics/shell-settings-leak-into-tests.md): the shell's lab settings leaked into the tests
+- [settings-pasted-into-first-boot](cataclistics/settings-pasted-into-first-boot.md): settings were pasted into the first boot's shell
 - [adb-key-headless-emulator](cataclistics/adb-key-headless-emulator.md): an ADB key cannot be allowed on a headless emulator (open)

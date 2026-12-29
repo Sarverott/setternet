@@ -7,13 +7,19 @@ An OpenWrt router made for one job: let the lab out through the tunnel and nowhe
 Stock OpenWrt has no cloud-init, so its configuration is baked into its image.
 `task lab:images` runs `scripts/builders/openwrt/build.sh gateway`, which:
 
-1. fills the placeholders of `gateway/uci-defaults.sh` with the lab's settings and keys,
+1. asks `seiaic-techlab build openwrt gateway` for the first boot's files: it checks every
+   setting and key against a strict form (an address, a network, a port, a key) and fills
+   the placeholders of `gateway/config.uci`, a uci batch; a value that does not fit stops
+   the build (`src/seiaic-techlab/seiaic_techlab/builders.py`, #80),
 2. runs the official OpenWrt Image Builder (`openwrt/imagebuilder:x86-64-v25.12.7`) in
-   Docker with that script as `/etc/uci-defaults/99-setternet-gateway` and the packages
-   `kmod-wireguard wireguard-tools`,
+   Docker with those files and the packages `kmod-wireguard wireguard-tools`:
+   `/etc/uci-defaults/99-setternet` (`first-boot.sh`, the same for every role, no value
+   inside), `/etc/setternet/config.uci`, `/etc/dropbear/authorized_keys`,
 3. writes `data/images/openwrt-gateway.img` (gitignored: it holds the private key).
 
-On its first boot OpenWrt runs the script once and deletes it.
+On its first boot OpenWrt runs `first-boot.sh` once: it applies the batch, then deletes
+the batch (it holds the WireGuard key) and itself. No setting is ever pasted into a
+script, so no setting can become a command on the gateway.
 
 ## What the first boot sets
 
