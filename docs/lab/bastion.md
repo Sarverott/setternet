@@ -4,7 +4,7 @@ The lab's entry (Q15). An Alpine machine with one foot in the lab and one in a n
 only the host shares. Every SSH to a lab machine goes through it, every machine sends its logs
 to it and takes its time from it, and its vault disk keeps the secrets the lab produces. It is
 also the minimal dev machine: Python with uv, Node.js, git, `gh` and vim are in its image.
-Planned in `openspec/changes/add-bastion/`, built in #86.
+Planned in `openspec/changes/archive/2026-12-29-add-bastion/`, built in #86; its spec: `openspec/specs/bastion/`.
 
 ```sh
 task lab:up                                    # builds its image and seed when needed, then the machine

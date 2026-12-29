@@ -115,3 +115,38 @@ run time.
   (gateway jump, `virsh console`). That fallback is kept on purpose.
 - Alpine's musl can break some Python wheels and Node modules; the gates' code is pure
   Python and plain JavaScript, tested on Alpine in CI by a container.
+
+## Changed while building (#86)
+
+- **No gateway jump to bring the bastion up.** The host reaches the bastion directly on
+  `virbr-ctl`, its host key pinned before its first boot, so nothing has to go through the
+  gateway first. The gateway keeps its SSH from the host over `virbr-wan` as the way in
+  when the bastion is down (the fallback of *Risks*), and takes SSH on the lan from the
+  bastion only.
+- **SSH into the bastion from the host only.** *Small surface* allowed SSH from
+  `10.88.0.0/24` as well; no lab machine needs it, so the bastion takes SSH on `virbr-ctl`
+  from `10.77.0.1` only.
+- **The host's own rules for `virbr-ctl`** (`task setup:firewall`). Linux answers for its
+  addresses on any interface, so lab-gateway reached the consoles on `10.77.0.1` over
+  `virbr-wan`, and the bastion reached every host service listening on all addresses. A
+  table of the host's own (`scripts/setup/host-firewall.nft`) drops `10.77.0.1` unless it
+  comes in on `virbr-ctl`, and lets the bastion reach the consoles only. Installed by the
+  owner (sudo); not yet verified on the host.
+- **A third disk for the lab's logs** (`/var/log/lab`, 2 GiB). The size cap of
+  *Logs* is a filesystem of its own: a flood fills that disk and not the system's.
+- **Per-sender rate in nftables** (256 kB/s per address, on port 514), as rsyslog's own rate
+  limit is per listener, not per sender. Lines are cut at 8 KiB by rsyslog.
+- **The vault's layout.** `/srv/vault` is root's with mode 0711, and each reader has its own
+  directory, 0700 (`gate/`). With 0700 on `/srv/vault`, as first written, no reader but root
+  could reach its own file.
+- **`lab-console` instead of `seiaic-techlab console` on the bastion.** It is a small script
+  (socat to `10.77.0.1`). The Python package comes to the bastion with the gates, which run
+  there.
+- **doas, not sudo**, as Alpine has it: one rule, `permit nopass lab as root`; the image's
+  rule for `wheel` and its `alpine` user are removed.
+- **One host key.** Alpine's OpenRC makes every missing host key type at each start of sshd;
+  `HostKey` names ed25519 only and `sshd_disable_keygen` stops the making.
+- **Not built now**, left in `docs/devlog/TODO.md`:
+  - forwarding the logs over TLS (`LAB_LOG_FORWARD`), which wants the lab CA;
+  - the read-only lab API on `10.77.0.1:8750`;
+  - the lab CA's key, which comes with the CA (add-lab-ingress).
