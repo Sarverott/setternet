@@ -1,0 +1,15 @@
+# The host's own rules for the lab's control network (./host-firewall.nft, add-bastion);
+# installed by ./host-firewall.sh as /etc/systemd/system/setternet-firewall.service
+[Unit]
+Description=setternet: the host's rules for virbr-ctl (lab-bastion's network)
+After=network-pre.target
+Before=network.target libvirtd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/setternet/host-firewall.nft
+ExecStop=/usr/sbin/nft delete table inet setternet_host
+
+[Install]
+WantedBy=multi-user.target
