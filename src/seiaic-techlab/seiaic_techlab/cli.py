@@ -5,9 +5,9 @@
   seiaic-techlab config init            .env made from .env.example when it is missing
   seiaic-techlab config stamp <file>    the effective settings into <file>, when they changed
   seiaic-techlab console mode           LAB_CONSOLE_MODE, checked (ssh or password)
-  seiaic-techlab console first-boot     the uci-defaults lines of the console (build.sh uses them)
   seiaic-techlab console password       secrets/console-root.password made when missing (--show prints it)
   seiaic-techlab console connect <guest>   open a machine's console (gateway, client)
+  seiaic-techlab build openwrt <role> --into <dir>   an OpenWrt image's first-boot files, values checked
   seiaic-techlab ssh run <machine> -- <argv...>   a command on a lab machine (host key pinned)
   seiaic-techlab ssh trust|forget|fingerprint <machine>   the machine's pinned host key
   seiaic-techlab api serve [--port N]   the lab API on 127.0.0.1 (its token is in secrets/api.token)
@@ -26,7 +26,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import __version__, config, console
+from . import __version__, builders, config, console
 
 
 def _mode(root: Path) -> str:
@@ -55,11 +55,16 @@ def run(argv: list[str] | None = None) -> int:
     con = groups.add_parser("console", help="the serial consoles of the lab's machines")
     con_cmd = con.add_subparsers(dest="command", required=True)
     con_cmd.add_parser("mode")
-    con_cmd.add_parser("first-boot")
     con_pw = con_cmd.add_parser("password")
     con_pw.add_argument("--show", action="store_true", help="print the password itself")
     con_go = con_cmd.add_parser("connect")
     con_go.add_argument("guest", choices=sorted(console.GUESTS))
+
+    build = groups.add_parser("build", help="the files the image builders bake in, every value checked")
+    build_cmd = build.add_subparsers(dest="command", required=True)
+    build_owrt = build_cmd.add_parser("openwrt")
+    build_owrt.add_argument("role", choices=builders.ROLES)
+    build_owrt.add_argument("--into", type=Path, required=True, help="the Image Builder's files/ directory")
 
     ssh = groups.add_parser("ssh", help="commands on the lab's machines (paramiko, the ssh extra)")
     ssh_cmd = ssh.add_subparsers(dest="command", required=True)
@@ -130,6 +135,16 @@ def run(argv: list[str] | None = None) -> int:
                 print(f"{key}={value}    # {where}")
         return 0
 
+    if args.group == "build":
+        digest = None
+        if _mode(root) == "password":
+            password, made = console.ensure_password(root, _length(root))
+            if made:
+                print(f"made {console.PASSWORD_FILE}", file=sys.stderr)
+            digest = console.shadow_hash(password)
+        for path in builders.write(builders.files(root, args.role, digest=digest), args.into):
+            print(path.relative_to(args.into), file=sys.stderr)
+        return 0
     if args.group == "ssh":
         return _ssh(root, args)
     if args.group == "api":
@@ -167,14 +182,6 @@ def run(argv: list[str] | None = None) -> int:
     mode = _mode(root)
     if args.command == "mode":
         print(mode)
-    elif args.command == "first-boot":
-        digest = None
-        if mode == "password":
-            password, made = console.ensure_password(root, _length(root))
-            if made:
-                print(f"made {console.PASSWORD_FILE}", file=sys.stderr)
-            digest = console.shadow_hash(password)
-        print(console.first_boot(mode, digest))
     elif args.command == "password":
         password, made = console.ensure_password(root, _length(root))
         print(f"{'made' if made else 'kept'} {console.PASSWORD_FILE}", file=sys.stderr)

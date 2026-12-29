@@ -48,18 +48,6 @@ def test_shadow_hash_is_sha512_crypt():
     assert digest != console.shadow_hash("other")
 
 
-def test_first_boot_by_mode():
-    ssh = console.first_boot("ssh")
-    assert all(line.startswith("#") for line in ssh.splitlines())
-    lines = console.first_boot("password", "$6$salt$hash").splitlines()
-    assert "uci set system.@system[0].ttylogin='1'" in lines
-    assert lines[-1] == "sed -i 's|^root:[^:]*:|root:$6$salt$hash:|' /etc/shadow"
-    # build.sh fills it in with bash's ${s//pattern/value}: no & (patsub_replacement), no @NAMES@
-    assert "&" not in ssh + "\n".join(lines) and "@" not in ssh
-    with pytest.raises(ValueError):
-        console.first_boot("password")
-
-
 def test_connect_command():
     assert console.connect_command("ssh", "gateway") == ["virsh", "-c", "qemu:///system", "console", "lab-gateway"]
     assert console.connect_command("password", "client")[-1].endswith("4502")
