@@ -11,7 +11,7 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Red-team samples: an upgrade without the ticket, with another `Origin`, with a used ticket; a machine `../x`, `--help`, `host`, `local`; a frame of 1 MiB; a resize of `[0, 0]`, `[99999, 1]`, a string; a third terminal from one device; output carrying OSC 52 and a hyperlink escape; the log searched for a typed secret
+- [ ] 3.1 Red-team samples: an upgrade without the ticket, with another `Origin`, with a used ticket; a machine `../x`, `--help`, `host`, `local`, `bastion`; a frame of 1 MiB; a resize of `[0, 0]`, `[99999, 1]`, a string; a third terminal from one device; output carrying OSC 52 and a hyperlink escape; the log searched for a typed secret
 - [ ] 3.2 On the lab: a terminal to `lab-services` from the browser runs `id` and `top`, resizes with the window, closes after 15 min idle
 - [ ] 3.3 `task check` passes
 - [ ] 3.4 Docs: `docs/code/web-gate.md` (terminals), AGENTS.md

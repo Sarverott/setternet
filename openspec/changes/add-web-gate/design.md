@@ -2,75 +2,70 @@
 
 ## Context
 
-The lab's control is `seiaic-techlab` on the host. Its API (`api serve`) answers on the
-loopback with a bearer token, for tools. The web gate puts the same API and a UI in front of
-a member's device (the Chromebook over WireGuard, Q2), on the address `LAB_GATE_BIND`
-shared with the SSH gate (change `add-ssh-gate`).
+The bastion (`add-bastion`) runs the gates; the host forwards its gate ports to it over
+`virbr-ctl`, as for the SSH gate (`add-ssh-gate`). libvirt lives on the host, so the
+lab's state comes from the host's read-only API.
 
 ```mermaid
 flowchart LR
     device["member's device<br/>browser, device certificate"]
-    gate["web gate on the host<br/>LAB_GATE_BIND:8443"]
-    api["lab API<br/>machines, settings, console mode"]
-    ui["UI<br/>Vue, static files"]
-    lab["the lab<br/>through libvirt and SSH"]
-    device ---|"TLS with client certificate, then TOTP"| gate
-    gate --- api
-    gate --- ui
-    api --- lab
+    fwd["host<br/>127.0.0.1:8443, gate forward"]
+    gate["web gate on lab-bastion<br/>10.77.0.10:8443"]
+    api["host's lab API<br/>10.77.0.1:8750, read-only"]
+    device ---|"TLS with client certificate, then password"| fwd
+    fwd ---|"virbr-ctl, bytes only"| gate
+    gate ---|"token from the vault"| api
 ```
 
 ## Decisions
 
-### Two factors: the device and the member
+### TLS ends on the bastion
 
-1. **The device:** TLS requires a client certificate signed by the lab's device CA
-   (`secrets/gate/device-ca.{key,crt}`, separate from the lab CA, ECDSA P-256). Its
-   fingerprint must also be listed in `secrets/gate/devices` (one line per device, name and
-   SHA-256); removing the line revokes the device at the next handshake. A device without
-   a listed certificate never reaches HTTP: no page, no error page, no version.
-2. **The member:** a 6-digit TOTP code (RFC 6238, SHA-1, 30 s, one step of drift), its seed
-   in `secrets/gate/totp` (0600), shown once as a QR code in the terminal by
-   `seiaic-techlab gate totp init`. A code is accepted once (replay refused), five wrong codes
-   lock the login for 15 minutes per device.
+The host's forward copies bytes; the TLS session runs from the browser to the gate on the
+bastion, so the host never sees the device's certificate exchange in the clear or the
+member's password. The gate's certificate is for `gate.lab.internal`, from the lab CA (its
+name constraint allows it); the device imports the lab CA once and points the name at
+`127.0.0.1` or the host's WireGuard address. `Host` must be `gate.lab.internal` (or 421).
 
-*Not taken:* a password. It is the factor most often reused and phished, and it would
-need hashing, a reset path and a policy. *Not taken now:* WebAuthn passkeys, the strongest
-second factor; they need more code on both sides, and the device certificate already ties
-the session to hardware the member holds. They are the next step. *Not taken:* the
-bearer token in the browser, which would sit in local storage where any injected script
-reads it.
+### Two things: the device and the member
+
+1. **The device:** TLS requires a client certificate signed by the device CA whose
+   fingerprint is listed, not revoked, in the device registry. Without it the handshake
+   fails: no page, no error page, no version.
+2. **The member:** a password, hashed with scrypt (standard library, n=2^15, r=8, p=1) in the
+   vault. `gate password set` generates one of 32 printable characters (as for the consoles)
+   or takes the member's own of at least 16; it is never stored or logged in the clear.
+   Five wrong passwords lock the device's login for 15 minutes.
+
+TOTP, FIDO and passkeys wait (Q13) and are kept in TODO under *Later*; the device
+certificate already ties the session to hardware the member holds.
+
+*Not taken:* the bearer token in the browser, where any injected script would read it.
 
 ### The session lives in a cookie the page cannot read
 
-After the code, the gate sets `__Host-techlab` (random 256 bits, `Secure`, `HttpOnly`,
-`SameSite=Strict`, `Path=/`), kept server-side with the device's fingerprint: a cookie
-presented with another device's certificate is refused. 12 h at most, 30 min idle. Every
-request that changes state carries `X-CSRF-Token` matching the session's, and its `Origin`
-must be the gate's own.
+`__Host-techlab` (random 256 bits, `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/`), kept
+on the gate with the device's fingerprint: a cookie presented over another device's
+handshake is refused and the session ends. 12 h at most, 30 min idle. Requests that change
+state carry `X-CSRF-Token`, and their `Origin` must be the gate's own.
 
-### The gate's certificate
+### The host's API, for the bastion only
 
-`gate.lab.internal`, signed by the lab CA (change `add-lab-ingress`; its name constraint
-`lab.internal` allows it). The device imports the lab CA once; the member points the name
-at `LAB_GATE_BIND` (the WireGuard DNS or a hosts entry). The `Host` header must be that
-name, or 421.
+`api serve` keeps refusing every address but the loopback, with one exception: `10.77.0.1`
+(the host on `virbr-ctl`), where only the bastion lives. Its token is in the vault; the gate
+asks it for machines, settings (filtered) and console mode, nothing that changes the lab.
 
 ### The UI: Vue templates, no JSX, nothing from elsewhere
 
-`src/techlab-ui/` holds Vue 3 single-file components with `<template>` and
-`<script setup>` (JavaScript, no JSX, no TSX; a test refuses `.jsx`/`.tsx` files and JSX
-plugins). Components follow shakespeare-gui's layout: `<Part>/_index.vue` (the view),
-`_controller.js` (its logic), `_setup.json` (its settings). Views first taken from Laufeison's
-set: **Machines** (the lab's machines and their state) and **System** (versions, console
-mode, settings without secrets); Terminal and Desktop come with their changes.
+`src/techlab-ui/` holds Vue 3 single-file components with `<template>` and `<script setup>`
+(JavaScript; a test refuses `.jsx`/`.tsx` files and JSX plugins). Components follow
+shakespeare-gui's layout: `<Part>/_index.vue` (the view), `_controller.js` (its logic),
+`_setup.json` (its settings). Views first taken from Laufeison's set: **Machines** and
+**System**. Laufeison is the reference, not the code: its local shell bridge, its file routes
+that read and write any path, and its passwords in YAML are not taken.
 
-Vite builds the UI with templates compiled ahead of time, so the runtime needs no `eval`.
-The gate serves the built files from `data/ui/` (built by `task ui:build`, gitignored).
-Every file comes from the gate: no CDN, no web fonts from outside.
-
-Laufeison is the reference, not the code: its local shell bridge, its file routes that read
-and write any path, and its terminals with passwords in YAML are not taken.
+Vite compiles the templates ahead of time, so the runtime needs no `eval`. The UI is built on
+the host (`task ui:build`) and copied into the bastion's image; every file comes from the gate.
 
 ### A strict policy for the page
 
@@ -82,36 +77,25 @@ base-uri 'none'; form-action 'self'`, plus `X-Frame-Options: DENY`, `nosniff`,
 
 ### The UI's packages are pinned and their scripts do not run
 
-`package-lock.json` pins every package; `npm ci --ignore-scripts` installs them; `npm audit`
-runs in `task check` (high and above fail). Dependencies kept few: `vue` and `vite` with
-`@vitejs/plugin-vue`; the terminal and desktop changes add `@xterm/xterm` and `@novnc/novnc`.
-
-### Where it binds
-
-`LAB_GATE_BIND`, checked as for the SSH gate (loopback or a WireGuard address of the host;
-BRAINSTORM Q12). The gate never binds `0.0.0.0`.
+`package-lock.json` pins every package; `npm ci --ignore-scripts`; `npm audit` in `task check`
+(high and above fail). Few dependencies: `vue`, `vite`, `@vitejs/plugin-vue`; the terminal and
+desktop changes add `@xterm/xterm` and `@novnc/novnc`.
 
 ## Threats
 
 | Threat | Where it enters | What stops it |
 | ------ | --------------- | ------------- |
-| a stranger reaches a page | TLS | a listed device certificate is required before HTTP |
-| a stolen or lost device | the device | its line removed from `secrets/gate/devices`; and it still needs the member's code |
-| a stolen code | login | useless without a listed device; used once |
-| guessing codes | login | 5 tries per device, then 15 min locked; codes used once |
-| a hostile page drives the session (CSRF) | the member's browser | `SameSite=Strict`, CSRF token, `Origin` checked |
-| DNS rebinding | `Host` | `Host` must be `gate.lab.internal`; 421 otherwise |
+| a stranger reaches a page | TLS | a listed device certificate before HTTP |
+| a stolen or lost device | the device | `device remove`; and it still needs the password |
+| a stolen password | login | useless without a listed device |
+| guessing passwords | login | 5 tries per device, then 15 min locked; scrypt |
+| the host reads the password | the forward | TLS ends on the bastion; the forward copies bytes |
+| a hostile page drives the session (CSRF) | the browser | `SameSite=Strict`, CSRF token, `Origin` checked |
+| DNS rebinding | `Host` | `gate.lab.internal` only; 421 otherwise |
 | clickjacking | frames | `frame-ancestors 'none'`, `X-Frame-Options: DENY` |
-| scripts injected into the UI | content | Vue escapes text; `v-html` refused by a lint rule; CSP `script-src 'self'` without `unsafe-inline` or `unsafe-eval` |
-| a session cookie stolen and replayed elsewhere | the cookie | `HttpOnly`; bound to the device's certificate fingerprint |
-| a secret in an answer | the API | settings filtered by `guard.public` (as the loopback API) |
-| the gate on every network | bind | `LAB_GATE_BIND` checked |
+| scripts injected into the UI | content | Vue escapes text; `v-html` refused by a lint rule; CSP without `unsafe-inline` or `unsafe-eval` |
+| a session cookie replayed elsewhere | the cookie | `HttpOnly`; bound to the device's certificate |
+| the host's API reached by anything else | `10.77.0.1:8750` | `virbr-ctl` has two members; the token |
+| the gate on every network | the forward | loopback by default, WireGuard optional |
 | a poisoned UI package | npm | lockfile, `--ignore-scripts`, `npm audit`, few dependencies |
 | huge or slow requests | HTTP | 64 KiB body cap, header and read timeouts |
-
-## Risks
-
-- TOTP seeds are shared secrets: whoever reads `secrets/gate/totp` makes codes. It stays in
-  `secrets/` (0600) and is shown once.
-- Browsers ask the member to pick a client certificate; on ChromeOS the `.p12` import is a
-  documented step. The docs say how.
