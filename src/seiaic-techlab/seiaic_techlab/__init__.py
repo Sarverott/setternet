@@ -1,6 +1,6 @@
 """seiaic-techlab: the Python control of the lab - inspect, create, adjust, destroy."""
 
-__version__ = "0.2.6"
+__version__ = "0.2.7"
 
 
 def main() -> None:

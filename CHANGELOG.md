@@ -1,3 +1,11 @@
+## v0.2.7 (2026-12-29)
+
+### Feat
+
+- **lab**: lab-services in OpenTofu on virbr-lab, named by the gateway, reached as lab through it; net-check from it
+- **lab**: lab-services' host key made on the host and pinned before it boots
+- **builders**: lab-services' image - Debian 13 checked against its pinned SHA-512, baked by virt-customize in a container, a checked cloud-init seed
+
 ## v0.2.6 (2026-12-29)
 
 ### Fix
