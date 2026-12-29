@@ -3,29 +3,28 @@
 ## Why
 
 Sett decided (Q11, changelog phase 4) that the lab is one compound with two gates and no
-other open ports: the web gate, and an SSH gate for developers and admins. The SSH gate
-lets a member at another machine (the Chromebook over WireGuard, Q2) reach the lab's
-machines with keys, and nothing else: no shell on the host, no way to the host's own
-network, no proxy to the internet.
+other open ports: the web gate, and an SSH gate for developers and admins. The gates run
+on the bastion (Q15) and are reached on the host's `127.0.0.1` by default, the host's
+WireGuard address as an option (Q12); SSH keys are the way in for now (Q13).
 
 ## What Changes
 
-- A separate OpenSSH server for the gate on the host (`setternet-ssh-gate.service`), with its
-  own configuration (`services/gates/ssh/sshd_config`), its own host key in `secrets/gate/`,
-  on `LAB_SSH_GATE_PORT` (default 2200) at `LAB_GATE_BIND` only.
-- One account, `labgate`, without a shell; keys listed in `secrets/gate/authorized_keys`, each
-  line restricted to jumps: `restrict,port-forwarding,permitopen="<gateway>:22"`.
-- The way in is a jump: `ssh -J labgate@<host>:2200,root@<gateway> lab@10.88.0.20`. The gate
-  checks the member's key, the gateway checks it again, the machine a third time.
-- `seiaic-techlab gate ssh add|remove|list <name> <public key>`: the list of keys, checked.
-- `task gates:install` (sudo, run by Sett): the account, the unit, the configuration.
+- The bastion's sshd is the SSH gate: the account `gate-ssh` has no shell and may only jump
+  to the lab machines' SSH ports.
+- The host carries the gate to its own addresses: `seiaic-techlab gate forward` listens on
+  `127.0.0.1:2200` (and on the host's WireGuard address when `LAB_GATE_WIREGUARD=1`) and passes
+  each connection to `10.77.0.10:22` over `virbr-ctl`. A user process, no sudo.
+- The way in: `ssh -J gate-ssh@<host>:2200 lab@10.88.0.20`. The gate checks the member's key,
+  the machine checks it again.
+- The gate's keys come from the device registry (`add-device-registry`): each key is listed
+  under a device's name, and removing the device removes its keys.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `ssh-gate`: Members reach the lab's machines from outside the host by SSH key only,
-  through a gate that opens no shell and leads nowhere but the lab.
+- `ssh-gate`: Members reach the lab's machines by SSH key only, through a gate on the
+  bastion that opens no shell and leads nowhere but the lab machines' SSH.
 
 ### Modified Capabilities
 
@@ -33,16 +32,14 @@ None.
 
 ## Out of scope
 
-The web gate (change `add-web-gate`); the host's own sshd (left as it is); firewall rules on
-the host (the gate binds where it is told; a host firewall is the member's); certificates for
-SSH (OpenSSH CA); hardware keys (they work as any key, not required).
+The web gate (`add-web-gate`); the host's own sshd (untouched); SSH certificates (OpenSSH CA);
+TOTP and FIDO (Q13: later; security keys work as plain keys).
 
 ## Impact
 
-`services/gates/ssh/`, `scripts/setup/` (the install, sudo), `scripts/lab-secrets.sh` (the
-gate's host key), `seiaic_techlab/{gate,cli}.py`, `.env.example`, tests and red-team samples,
-`docs/lab/gates.md`, a glossary page (gate), AGENTS.md.
+The bastion's image (`scripts/builders/alpine/`), `seiaic_techlab/{gate,devices,cli}.py`,
+`.env.example`, tests and red-team samples, `docs/lab/gates.md`, a glossary page (gate), AGENTS.md.
 
-Threats it stands against: password guessing, a shell on the host, the gate used as a proxy
-to the host's network or the internet, a stolen key used forever, a flood of connections,
+Threats it stands against: password guessing, a shell on the bastion, the gate used as a
+proxy to the host, the internet or other ports, a lost device's key, a flood of connections,
 a gate listening on every network of the host.
