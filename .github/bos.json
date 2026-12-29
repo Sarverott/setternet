@@ -65,7 +65,7 @@
 		"release": "master"
 	},
 	"versioning": {
-		"numbers":[0, 2, 7],
+		"numbers":[0, 2, 8],
 		"tagPrefix": "v",
 		"bumps": {
 			"development": "patch",

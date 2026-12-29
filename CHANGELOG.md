@@ -1,3 +1,11 @@
+## v0.2.8 (2026-12-29)
+
+### Feat
+
+- **setup**: the host's own rules for virbr-ctl (task setup:firewall)
+- **lab**: every SSH through the bastion; the lab's logs to it and its time from it
+- **lab**: lab-bastion, Alpine on virbr-lab and virbr-ctl, its host key pinned before boot
+
 ## v0.2.7 (2026-12-29)
 
 ### Feat
